@@ -1,44 +1,16 @@
-import { NextRequest, NextResponse } from 'next/server'
-import fs from 'node:fs'
-import path from 'node:path'
+import { NextResponse } from 'next/server'
 
-export const dynamic = 'force-dynamic'
+const GITHUB_DOWNLOAD_URL =
+  'https://github.com/shreeharsh-patil/Harmonia/releases/latest/download/Harmonia-mobile.apk'
 
-export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url)
-  const file = searchParams.get('file') || 'Harmonia-mobile.apk'
+// Keep direct API callers compatible while letting GitHub serve the APK bytes.
+export const revalidate = 86_400
 
-  // Prevent directory traversal
-  const safeFilename = path.basename(file)
-
-  let filePath = path.join(process.cwd(), 'public', safeFilename)
-  if (!fs.existsSync(filePath)) {
-    filePath = path.join(process.cwd(), 'public', 'releases', safeFilename)
-  }
-
-  if (!fs.existsSync(filePath)) {
-    // Default to the main latest build if requested file doesn't exist
-    filePath = path.join(process.cwd(), 'public', 'Harmonia-mobile.apk')
-  }
-
-  // Public mirror. The private app repository's release URLs require
-  // authentication and return 404 for visitors.
-  const GITHUB_DOWNLOAD_URL =
-    'https://github.com/shreeharsh-patil/Harmonia/releases/latest/download/Harmonia-mobile.apk'
-
-  if (!fs.existsSync(filePath)) {
-    return NextResponse.redirect(GITHUB_DOWNLOAD_URL, 302)
-  }
-
-  const stat = fs.statSync(filePath)
-  const fileStream = fs.createReadStream(filePath)
-
-  return new NextResponse(fileStream as any, {
+export async function GET() {
+  return NextResponse.redirect(GITHUB_DOWNLOAD_URL, {
+    status: 302,
     headers: {
-      'Content-Type': 'application/vnd.android.package-archive',
-      'Content-Disposition': `attachment; filename="${safeFilename}"`,
-      'Content-Length': stat.size.toString(),
-      'Cache-Control': 'public, max-age=86400',
+      'Cache-Control': 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800',
     },
   })
 }

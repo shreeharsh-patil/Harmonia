@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useContext } from 'react'
 import { MotionConfig } from 'framer-motion'
 import type { Telemetry } from '@/lib/github'
 
@@ -12,28 +12,11 @@ type TelemetryState = {
 
 const TelemetryContext = createContext<TelemetryState>({ data: null, loading: true })
 
-const REFRESH_MIN_INTERVAL_MS = 60_000
-
-function hasMeaningfulChange(prev: Telemetry, next: Telemetry): boolean {
-  return (
-    prev.degraded !== next.degraded ||
-    prev.totalDownloads !== next.totalDownloads ||
-    prev.releaseCount !== next.releaseCount ||
-    prev.latest?.tag !== next.latest?.tag ||
-    prev.repo?.stars !== next.repo?.stars ||
-    prev.repo?.forks !== next.repo?.forks ||
-    prev.repo?.openIssues !== next.repo?.openIssues ||
-    prev.repo?.watchers !== next.repo?.watchers
-  )
-}
-
 /**
- * Distributes GitHub telemetry to every client island on the page.
- *
- * `initial` comes from the server render, so counters paint with real numbers on
- * first frame and skeletons only appear when the server fetch itself failed. In
- * that degraded case we retry once from the client — a visitor's own network may
- * succeed where the build-time/server fetch hit a rate limit.
+ * Distributes ISR-cached GitHub telemetry to every client island on the page.
+ * The page is revalidated on the server, so polling `/api/github` from each
+ * browser tab only adds function traffic without making the current page more
+ * accurate than its already-rendered snapshot.
  */
 export function TelemetryProvider({
   initial,
@@ -42,63 +25,9 @@ export function TelemetryProvider({
   initial: Telemetry | null
   children: React.ReactNode
 }) {
-  const [data, setData] = useState<Telemetry | null>(initial)
-  const lastFetchRef = useRef<number>(0)
-
-  useEffect(() => {
-    let cancelled = false
-    const controller = new AbortController()
-
-    const refresh = (force = false) => {
-      const now = Date.now()
-      if (!force && now - lastFetchRef.current < REFRESH_MIN_INTERVAL_MS) return
-      lastFetchRef.current = now
-
-      fetch('/api/github', { signal: controller.signal, cache: 'no-store' })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((json: Telemetry | null) => {
-          if (cancelled || !json) return
-          setData((prev) => {
-            if (!prev) return json
-            // Never let a degraded retry replace good server data.
-            if (json.degraded && !prev.degraded) return prev
-            // Counters only move up. Guard against a stale/zero snapshot
-            // overwriting a real download total that is already on screen.
-            if (
-              !json.degraded &&
-              !prev.degraded &&
-              json.totalDownloads < prev.totalDownloads
-            ) {
-              return prev
-            }
-            // Skip re-rendering the entire tree when values match SSR initial.
-            if (!hasMeaningfulChange(prev, json)) return prev
-            return json
-          })
-        })
-        .catch(() => {
-          /* Offline or rate-limited: keep whatever we have and let the UI degrade. */
-        })
-    }
-
-    // Re-sync once after mount if needed, without triggering redundant re-renders when identical.
-    refresh(true)
-
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') refresh(false)
-    }
-    document.addEventListener('visibilitychange', onVisibilityChange)
-
-    return () => {
-      cancelled = true
-      controller.abort()
-      document.removeEventListener('visibilitychange', onVisibilityChange)
-    }
-  }, [initial])
-
   return (
     <MotionConfig reducedMotion="user">
-      <TelemetryContext.Provider value={{ data, loading: data === null }}>
+      <TelemetryContext.Provider value={{ data: initial, loading: initial === null }}>
         {children}
       </TelemetryContext.Provider>
     </MotionConfig>
