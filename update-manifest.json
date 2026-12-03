@@ -1,7 +1,7 @@
 {
   "platform": "android",
-  "version": "2.1.10",
-  "versionCode": 71,
+  "version": "2.1.11",
+  "versionCode": 72,
   "minimumSupportedVersionCode": 40,
   "channel": "production",
   "mandatory": false,
@@ -10,11 +10,11 @@
     "Automatic in-app update engine with SHA-256 integrity verification",
     "Full offline library downloads, synchronized lyrics suite, and equalizer"
   ],
-  "apkUrl": "https://github.com/shreeharsh-patil/Harmonia/releases/download/v2.1.10/Harmonia-mobile.apk",
-  "sha256": "a2524ac0bdc708408194f0216ebdd03e49017b1c72ba63bfafa28bc982db673a",
-  "fileSize": 131887530,
-  "releasedAt": "2026-11-28T12:06:14Z",
-  "latestVersion": "2.1.10",
+  "apkUrl": "https://github.com/shreeharsh-patil/Harmonia/releases/download/v2.1.11/Harmonia-mobile.apk",
+  "sha256": "f03e96769ecfaeb84300d94497995c12950ae488e80c5c477a77e3043eab6ee4",
+  "fileSize": 132170558,
+  "releasedAt": "2026-12-03T13:03:51Z",
+  "latestVersion": "2.1.11",
   "minimumSupportedVersion": "2.0.0",
-  "downloadUrl": "https://github.com/shreeharsh-patil/Harmonia/releases/download/v2.1.10/Harmonia-mobile.apk"
+  "downloadUrl": "https://github.com/shreeharsh-patil/Harmonia/releases/download/v2.1.11/Harmonia-mobile.apk"
 }
