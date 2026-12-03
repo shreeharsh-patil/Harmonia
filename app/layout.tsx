@@ -15,10 +15,10 @@ const jetbrains = JetBrains_Mono({
   variable: '--font-mono-jb',
 })
 
-const TITLE = 'Harmonia Mobile — Free Native Music Player for Android'
+const TITLE = 'Harmonia · Music Player for Android'
 const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION
 const DESCRIPTION =
-  'Source-available Android music player powered by React Native and Expo. Free high-quality streaming from JioSaavn and YouTube Music, LRCLib synced lyrics, offline downloads, and native background playback with no subscriptions or Spotify keys.'
+  'Harmonia is a free Android music player with synced lyrics, offline listening and lock-screen controls. Download the APK from GitHub.'
 
 export const metadata: Metadata = {
   // Resolves every relative URL below — and the generated OG image — against
@@ -37,13 +37,11 @@ export const metadata: Metadata = {
     'Harmonia',
     'Harmonia Mobile',
     'Android music player',
-    'open source music player',
     'JioSaavn streaming',
     'YouTube Music client',
     'synced lyrics',
     'LRCLib',
     'offline music player',
-    'expo-audio',
     'APK download',
   ],
   authors: [{ name: 'Shreeharsh Patil', url: 'https://github.com/shreeharsh-patil' }],
@@ -103,12 +101,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />
         ) : null}
         <link rel="dns-prefetch" href="https://api.github.com" />
-        <link rel="dns-prefetch" href="https://avatars.githubusercontent.com" />
-        <link rel="preconnect" href="https://avatars.githubusercontent.com" crossOrigin="anonymous" />
       </head>
       <body className="antialiased">
         <a
-          href="#features"
+          href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
         >
           Skip to content
