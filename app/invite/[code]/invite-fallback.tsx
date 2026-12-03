@@ -16,7 +16,7 @@ export function InviteFallback() {
   }, [])
 
   return (
-    <main id="main-content" tabIndex={-1} className="grid min-h-screen place-items-center bg-black px-6 text-white">
+    <main className="grid min-h-screen place-items-center bg-black px-6 text-white">
       <div className="max-w-md text-center">
         <p className="font-mono text-xs uppercase tracking-[0.28em] text-white/40">Harmonia Jam</p>
         <h1 className="mt-5 text-4xl font-bold tracking-tight">Opening your invite…</h1>
