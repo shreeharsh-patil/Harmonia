@@ -204,7 +204,7 @@ const FALLBACK_RELEASES: Release[] = [
     highlights: [
       'Corrected Previous/Next notification and lock-screen controls',
       'Persistent EAS Android signing identity for consistent sideloaded updates',
-      'Multi-source adaptive playback pipeline (JioSaavn, YouTube Music, local audio)',
+      'Multi-source adaptive playback pipeline (streaming sources, local audio)',
     ],
   },
   {
@@ -223,7 +223,7 @@ const FALLBACK_RELEASES: Release[] = [
     highlights: [
       'Corrected Previous/Next notification and lock-screen playback controls',
       'Persistent EAS Android signing identity for consistent sideloaded updates',
-      'Multi-source adaptive playback pipeline (JioSaavn, YouTube Music, local audio)',
+      'Multi-source adaptive playback pipeline (streaming sources, local audio)',
       'LRCLib synced lyrics with word and character-level timing',
     ],
   },

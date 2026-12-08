@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext } from 'react'
-import { MotionConfig } from 'framer-motion'
+import { MotionPreferenceProvider } from '@/components/motion-preference'
 import type { Telemetry } from '@/lib/github'
 
 type TelemetryState = {
@@ -26,11 +26,11 @@ export function TelemetryProvider({
   children: React.ReactNode
 }) {
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionPreferenceProvider>
       <TelemetryContext.Provider value={{ data: initial, loading: initial === null }}>
         {children}
       </TelemetryContext.Provider>
-    </MotionConfig>
+    </MotionPreferenceProvider>
   )
 }
 

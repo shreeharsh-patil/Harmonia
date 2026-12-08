@@ -52,7 +52,7 @@ export function Changelog() {
   const hasMore = Boolean(releases && releases.length > VISIBLE)
 
   return (
-    <section ref={sectionRef} id="releases" className="relative scroll-mt-28 px-6 py-16 sm:py-24">
+    <section ref={sectionRef} id="releases" className="release-gradient relative scroll-mt-28 px-6 py-16 sm:py-24">
       <span id="changelog" className="absolute -top-28" aria-hidden />
       <div className="mx-auto max-w-4xl">
         <SectionHeading
@@ -73,7 +73,7 @@ export function Changelog() {
           {/* Spine */}
           <div
             aria-hidden
-            className="absolute bottom-0 left-[15px] top-2 w-px bg-gradient-to-b from-white/45 via-white/20 to-transparent sm:left-[19px]"
+            className="absolute bottom-0 left-[15px] top-2 w-px bg-gradient-to-b from-white/45 via-white/25 to-black/25 sm:left-[19px]"
           />
 
           <div className="flex flex-col gap-4">
@@ -94,7 +94,7 @@ export function Changelog() {
               <button
                 type="button"
                 onClick={() => setExpanded((v) => !v)}
-                className="inline-flex items-center gap-2 rounded-full glass px-5 py-2.5 text-[13px] text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white"
+                className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-black/[0.04] px-5 py-2.5 text-[13px] text-black/70 transition-colors hover:bg-black/10 hover:text-black"
               >
                 {expanded
                   ? 'Show fewer'
@@ -106,7 +106,7 @@ export function Changelog() {
               href={RELEASES_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] text-white/45 transition-colors hover:text-white"
+              className="group inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] text-black/65 transition-colors hover:text-black"
             >
               Full history on GitHub
               <ArrowUpRight
@@ -146,7 +146,7 @@ function TimelineEntry({
           'absolute left-0 top-5 grid size-[31px] place-items-center rounded-full border sm:size-[39px]',
           isLatest
             ? 'border-white/35 bg-white/12 text-white'
-            : 'border-line bg-white/[0.03] text-white/40',
+            : 'border-white/15 bg-[#242625] text-white/70',
         )}
       >
         {isLatest ? (
@@ -189,7 +189,7 @@ function TimelineEntry({
               </span>
             ) : null}
 
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-white/30">
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-white/60">
               {formatDate(release.publishedAt)}
               {formatRelative(release.publishedAt)
                 ? ` · ${formatRelative(release.publishedAt)}`
@@ -205,7 +205,7 @@ function TimelineEntry({
           {release.highlights.length > 0 ? (
             <ul className="mt-3 flex flex-col gap-1.5">
               {release.highlights.map((line, i) => (
-                <li key={i} className="flex gap-2.5 text-[13px] leading-relaxed text-white/50">
+                <li key={i} className="flex gap-2.5 text-[13px] leading-relaxed text-white/70">
                   <span
                     aria-hidden
                     className="mt-[7px] size-1 shrink-0 rounded-full bg-white/45"
@@ -240,7 +240,7 @@ function TimelineEntry({
               href={release.htmlUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[12.5px] text-white/40 transition-colors hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[12.5px] text-white/65 transition-colors hover:text-white"
             >
               <ExternalLink className="size-3" aria-hidden />
               Release notes

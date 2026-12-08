@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowDownToLine, ShieldCheck, Sparkles } from 'lucide-react'
 import { GlassCard } from '@/components/ui/glass-card'
 import { MagneticButton } from '@/components/ui/magnetic-button'
 import { SectionHeading, Reveal } from '@/components/ui/reveal'
@@ -12,21 +11,18 @@ import { cn } from '@/lib/utils'
 
 const STEPS = [
   {
-    icon: ArrowDownToLine,
     title: 'Grab the signed APK',
     body: 'Download Harmonia-mobile.apk from GitHub Releases. Every release is built with the persistent Harmonia EAS Android keystore for consistent sideloaded updates.',
     detail: 'Requires Android 8.0 (API 26) or newer.',
   },
   {
-    icon: ShieldCheck,
     title: 'Allow the installer',
     body: 'Android will ask you to permit installs from whichever app you downloaded with. Enable "Install unknown apps" for your browser or file manager, then confirm.',
     detail: 'Settings → Apps → Special access → Install unknown apps.',
   },
   {
-    icon: Sparkles,
     title: 'Press play',
-    body: 'Stream from JioSaavn and YouTube Music, sync lyrics, and play local music immediately. 100% free providers — no subscriptions, no ads, and no Spotify keys needed.',
+    body: 'Stream from multiple free sources, sync lyrics, and play local music immediately. 100% free providers — no subscriptions, no ads, and no Spotify keys needed.',
     detail: 'Zero subscriptions. Nothing is upsold.',
   },
 ]
@@ -38,13 +34,14 @@ export function Install() {
   const tag = data?.latest?.tag
 
   return (
-    <section id="install" className="relative scroll-mt-28 px-6 py-16 sm:py-24">
+    <section id="install" className="light-section relative scroll-mt-28 bg-paper px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
         <SectionHeading
+          onLight
           eyebrow="Sideloading"
           title={
             <>
-              Three steps, <span className="text-gradient">about ninety seconds</span>
+              Three steps, <span className="text-[#626862]">about ninety seconds</span>
             </>
           }
           description="No store listing, no waiting on review. Sideload it and go."
@@ -52,7 +49,6 @@ export function Install() {
 
         <div className="mt-14 grid grid-cols-1 gap-3.5 md:grid-cols-3">
           {STEPS.map((step, i) => {
-            const Icon = step.icon
             const isActive = active === i
             return (
               <motion.div
@@ -67,44 +63,35 @@ export function Install() {
                 <GlassCard
                   className={cn(
                     'h-full transition-colors duration-500',
-                    isActive && 'border-white/20 bg-white/[0.055]',
+                    isActive && 'border-black/20',
                   )}
                 >
                   <div className="flex h-full flex-col p-6">
-                    {/* Step index + icon */}
-                    <div className="flex items-center justify-between">
-                      <span
-                        className={cn(
-                          'grid size-9 place-items-center rounded-xl border transition-colors duration-500',
-                          isActive
-                            ? 'border-white/20 bg-white/[0.09]'
-                            : 'border-white/[0.08] bg-white/[0.03]',
-                        )}
-                      >
-                        <Icon className="size-4 text-white/80" aria-hidden />
-                      </span>
+                    <span
+                      className={cn(
+                        'font-mono text-[2rem] font-bold leading-none tracking-tighter transition-colors duration-500',
+                        isActive ? 'text-black/40' : 'text-black/15',
+                      )}
+                    >
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
 
-                      <span className="font-mono text-[2rem] font-bold leading-none tracking-tighter text-white/[0.07]">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-5 text-[16.5px] font-semibold tracking-[-0.02em] text-white">
+                    <h3 className="mt-5 text-[16.5px] font-semibold tracking-[-0.02em] text-[#151715]">
                       {step.title}
                     </h3>
 
-                    <p className="mt-2.5 text-pretty text-[15px] leading-relaxed text-white/55 sm:text-base">
+                    <p className="mt-2.5 text-pretty text-[15px] leading-relaxed text-black/70 sm:text-base">
                       {step.body}
                     </p>
 
-                    <p className="mt-auto pt-5 font-mono text-xs uppercase leading-relaxed tracking-[0.08em] text-white/40">
+                    <p className="mt-auto pt-5 font-mono text-xs uppercase leading-relaxed tracking-[0.08em] text-black/55">
                       {step.detail}
                     </p>
 
                     {/* Progress rail — fills on the active card (GPU scaleX). */}
-                    <div className="mt-4 h-px w-full overflow-hidden bg-white/[0.07]">
+                    <div className="mt-4 h-px w-full overflow-hidden bg-black/10">
                       <motion.div
-                        className="h-full w-full origin-left bg-white will-change-transform"
+                        className="h-full w-full origin-left bg-black/70 will-change-transform"
                         initial={false}
                         animate={{ scaleX: isActive ? 1 : 0 }}
                         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
@@ -120,6 +107,7 @@ export function Install() {
         <Reveal delay={0.15}>
           <div className="mt-10 flex flex-col items-center gap-3">
             <MagneticButton
+              variant="dark"
               href={download.url}
               download={download.fileName ?? 'Harmonia-mobile.apk'}
               className="!px-7 !py-3.5"
@@ -129,16 +117,15 @@ export function Install() {
                   : 'View Harmonia Mobile releases'
               }
             >
-              <ArrowDownToLine className="size-4 transition-transform duration-300 group-hover/btn:translate-y-0.5" aria-hidden />
               {download.isDirect ? `Download ${tag ?? 'latest'} APK` : 'Open Releases'}
               {download.isDirect ? (
-                <span className="ml-1 rounded-full bg-black/10 px-2 py-0.5 font-mono text-[10.5px] font-medium text-black/55">
+                <span className="ml-1 rounded-full bg-white/15 px-2 py-0.5 font-mono text-[10.5px] font-medium text-white/75">
                   {download.size}
                 </span>
               ) : null}
             </MagneticButton>
 
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-white/25">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-black/50">
               {download.fileName ?? 'Signed release build'}
             </p>
           </div>

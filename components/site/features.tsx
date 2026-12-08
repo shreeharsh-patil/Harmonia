@@ -1,6 +1,5 @@
 'use client'
 
-import { AudioLines, Cast, CalendarClock, Mic2, Waves } from 'lucide-react'
 import { GlassCard } from '@/components/ui/glass-card'
 import { RevealGroup, RevealItem, SectionHeading } from '@/components/ui/reveal'
 import { PipelineVisualizer } from '@/components/features/pipeline-visualizer'
@@ -12,7 +11,7 @@ import { cn } from '@/lib/utils'
 
 export function Features() {
   return (
-    <section id="features" className="relative scroll-mt-28 px-6 py-12 sm:py-16">
+    <section id="features" className="relative scroll-mt-28 bg-[linear-gradient(to_bottom,transparent,#191a19)] px-6 py-12 sm:py-16">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="The engine room"
@@ -31,10 +30,9 @@ export function Features() {
             <FeatureCard
               id="audio-engine"
               sideBySide
-              icon={<AudioLines className="size-4 text-white/70" aria-hidden />}
               kicker="Adaptive stream pipeline"
               title="Starts instantly. Up to 320 kbps high fidelity."
-              body="Playback checks local device storage and offline copies first, then resolves from direct JioSaavn or YouTube Music with fast start and promotion up to 320 kbps. Network-aware quality ceilings for Wi-Fi and mobile data keep you in control."
+              body="Playback checks local device storage and offline copies first, then resolves from the best available direct source with fast start and promotion up to 320 kbps. Network-aware quality ceilings for Wi-Fi and mobile data keep you in control."
               className="lg:grid lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:gap-8"
             >
               <PipelineVisualizer />
@@ -44,7 +42,6 @@ export function Features() {
           {/* Card 2 */}
           <RevealItem className="lg:col-span-3">
             <FeatureCard
-              icon={<Mic2 className="size-4 text-white/70" aria-hidden />}
               kicker="LRCLib Synced Lyrics"
               title="Real-time synchronized lyrics"
               body="Powered by LRCLib — a free, open-source lyrics provider. Real-time timed line and character-level highlighting, held note sweeps, translation support, and tap-to-seek right to any phrase."
@@ -56,7 +53,6 @@ export function Features() {
           {/* Card 3 */}
           <RevealItem className="lg:col-span-3">
             <FeatureCard
-              icon={<Waves className="size-4 text-white/70" aria-hidden />}
               kicker="Audio Controls & Speed"
               title="Tailored to your listening flow"
               body="Fine-tune your playback speed, set sleep timers, and maintain smooth gapless queue transitions with native background playback powered by expo-audio."
@@ -68,7 +64,6 @@ export function Features() {
           {/* Card 4 */}
           <RevealItem className="lg:col-span-3">
             <FeatureCard
-              icon={<Cast className="size-4 text-white/70" aria-hidden />}
               kicker="Background Audio & Controls"
               title="Lock screen & media session"
               body="Native Android media notification with Previous, Next, Play/Pause, and seek bar controls that stay responsive even after the app is backgrounded or the screen is locked."
@@ -80,7 +75,6 @@ export function Features() {
           {/* Card 5 */}
           <RevealItem className="lg:col-span-3">
             <FeatureCard
-              icon={<CalendarClock className="size-4 text-white/70" aria-hidden />}
               kicker="Offline & Local Library"
               title="Your music, on and offline"
               body="Scan local MP3, FLAC, and AAC files directly from your phone storage, or download tracks for offline listening via Expo FileSystem into Harmonia's private app directory."
@@ -96,7 +90,6 @@ export function Features() {
 
 function FeatureCard({
   id,
-  icon,
   kicker,
   title,
   body,
@@ -105,7 +98,6 @@ function FeatureCard({
   sideBySide = false,
 }: {
   id?: string
-  icon: React.ReactNode
   kicker: string
   title: string
   body: string
@@ -119,10 +111,7 @@ function FeatureCard({
         <div className={cn('flex flex-col', sideBySide && 'justify-between')}>
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.04]">
-                {icon}
-              </span>
-              <span className="font-mono text-xs uppercase tracking-[0.14em] text-white/45">
+              <span className="font-mono text-xs uppercase tracking-[0.14em] text-white/65">
                 {kicker}
               </span>
             </div>
@@ -131,13 +120,13 @@ function FeatureCard({
               {title}
             </h3>
 
-            <p className="mt-2 text-pretty text-[15px] leading-relaxed text-white/55 sm:text-base">{body}</p>
+            <p className="mt-2 text-pretty text-[15px] leading-relaxed text-white/75 sm:text-base">{body}</p>
           </div>
 
           {sideBySide ? (
             <div className="mt-4 hidden flex-wrap gap-1.5 lg:flex">
               <span className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-white/65">
-                Direct JioSaavn & YTM
+                Direct streaming
               </span>
               <span className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-white/65">
                 Up to 320 kbps HQ

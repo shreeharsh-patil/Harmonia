@@ -1,33 +1,21 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { useMotionPreference } from '@/components/motion-preference'
 
 /**
  * Backdrop
  *
- * Cinematic ambient background system for Harmonia.
- *
- * Layers:
- * 1. Base deep canvas (#050807)
- * 2. Animated Aurora Background:
- *    - 3 organic blurred gradient shapes drifting on 22-34s cycles.
- *    - Emerald accent (#18C964), deep forest green (#064E3B), and soft mint (#A7F3D0).
- *    - Weighted toward the hero's right side to illuminate the showcase without overpowering typography.
- * 3. Animated Grid Background:
- *    - Architectural 64px grid lines with delicate opacity.
- *    - Liquid pointer-tracking radial illumination on desktop (smooth cursor tracking with fade-out).
- *    - Staggered gentle emerald glow beads at selected grid intersections.
- * 4. Deep vignette and corner falloff.
- *
- * Zero hydration mismatch: CSS media queries handle reduced motion natively without DOM discrepancies.
+ * A softly lit black backdrop that carries the hero's dark fade through the page.
+ * The pointer glow and drifting light respect the page's motion preference.
  */
 export function Backdrop() {
+  const { reduceMotion } = useMotionPreference()
   const containerRef = useRef<HTMLDivElement>(null)
   const spotlightRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const pointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)')
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     let rafId: number | null = null
     let currentX = -1000
@@ -85,7 +73,7 @@ export function Backdrop() {
     }
 
     const syncListeners = () => {
-      const shouldTrack = pointerQuery.matches && !motionQuery.matches
+      const shouldTrack = pointerQuery.matches && !reduceMotion
       if (shouldTrack && !listenersAttached) {
         listenersAttached = true
         window.addEventListener('pointermove', handlePointerMove, { passive: true })
@@ -104,12 +92,10 @@ export function Backdrop() {
 
     syncListeners()
     pointerQuery.addEventListener('change', syncListeners)
-    motionQuery.addEventListener('change', syncListeners)
     document.addEventListener('visibilitychange', handleVisibility)
 
     return () => {
       pointerQuery.removeEventListener('change', syncListeners)
-      motionQuery.removeEventListener('change', syncListeners)
       document.removeEventListener('visibilitychange', handleVisibility)
       if (listenersAttached) {
         window.removeEventListener('pointermove', handlePointerMove)
@@ -117,44 +103,47 @@ export function Backdrop() {
       }
       if (rafId) cancelAnimationFrame(rafId)
     }
-  }, [])
+  }, [reduceMotion])
 
   return (
     <div
       ref={containerRef}
       aria-hidden
-      className="pointer-events-none fixed inset-0 -z-50 overflow-hidden bg-[#050807]"
-      style={{ contain: 'strict' }}
+      className="pointer-events-none fixed inset-0 -z-50 overflow-hidden bg-[#050505]"
+      style={{
+        contain: 'strict',
+        background: 'linear-gradient(145deg, #111212 0%, #080909 46%, #020202 100%)',
+      }}
     >
       {/* ---------------- 1. Hardware-Accelerated Diffused Aurora Blobs (Zero Blur Filter Cost) ---------------- */}
-      {/* Blob 1: Hero right side emerald glow */}
+      {/* Diffused light */}
       <div
         className="absolute -top-[10rem] right-[2%] h-[56rem] w-[56rem] rounded-full opacity-[0.38] sm:h-[66rem] sm:w-[66rem] animate-aurora-slow"
         style={{
           background:
-            'radial-gradient(circle at center, rgba(24,201,100,0.20) 0%, rgba(6,78,59,0.14) 28%, rgba(6,78,59,0.04) 52%, transparent 72%)',
+            'radial-gradient(circle at center, rgba(255,255,255,0.1) 0%, rgba(180,190,184,0.04) 35%, transparent 72%)',
           willChange: 'transform',
           transform: 'translate3d(0, 0, 0)',
         }}
       />
 
-      {/* Blob 2: Deep forest green ambient drift */}
+      {/* Deeper tone at the edges */}
       <div
         className="absolute top-[6rem] right-[22%] h-[46rem] w-[54rem] rounded-full opacity-[0.34] sm:h-[54rem] sm:w-[62rem] animate-aurora-reverse"
         style={{
           background:
-            'radial-gradient(ellipse at center, rgba(6,78,59,0.26) 0%, rgba(10,17,14,0.16) 36%, rgba(6,78,59,0.03) 60%, transparent 78%)',
+            'radial-gradient(ellipse at center, rgba(0,0,0,0.45) 0%, rgba(10,12,11,0.18) 38%, transparent 78%)',
           willChange: 'transform',
           transform: 'translate3d(0, 0, 0)',
         }}
       />
 
-      {/* Blob 3: Soft mint / teal accent stream */}
+      {/* A soft neutral wash */}
       <div
         className="absolute top-[0rem] -right-[6rem] h-[36rem] w-[36rem] rounded-full opacity-[0.28] sm:h-[42rem] sm:w-[42rem] animate-aurora-pulse"
         style={{
           background:
-            'radial-gradient(circle at center, rgba(167,243,208,0.15) 0%, rgba(24,201,100,0.09) 30%, rgba(6,78,59,0.02) 55%, transparent 70%)',
+            'radial-gradient(circle at center, rgba(255,255,255,0.1) 0%, rgba(190,200,194,0.04) 35%, transparent 70%)',
           willChange: 'transform',
           transform: 'translate3d(0, 0, 0)',
         }}
@@ -165,27 +154,24 @@ export function Backdrop() {
         className="absolute -top-[24rem] left-1/2 h-[50rem] w-[72rem] -translate-x-1/2 rounded-full"
         style={{
           background:
-            'radial-gradient(ellipse at center, rgba(24,201,100,0.08) 0%, rgba(6,78,59,0.04) 35%, transparent 72%)',
+            'radial-gradient(ellipse at center, rgba(255,255,255,0.07) 0%, rgba(180,190,184,0.03) 35%, transparent 72%)',
         }}
       />
 
-      {/* ---------------- 2. Base Architectural Grid ---------------- */}
-      <div className="absolute inset-0 grid-lines opacity-80" />
-
-      {/* ---------------- 3. Interactive Pointer Radial Illumination ---------------- */}
+      {/* Interactive pointer light */}
       <div
         ref={spotlightRef}
         className="pointer-events-none fixed -left-[240px] -top-[240px] hidden h-[480px] w-[480px] rounded-full opacity-0 transition-opacity duration-300 ease-out [@media(hover:hover)_and_(pointer:fine)]:block"
         style={{
           background:
-            'radial-gradient(circle, rgba(24,201,100,0.13) 0%, rgba(24,201,100,0.03) 45%, transparent 70%)',
+            'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.02) 45%, transparent 70%)',
           willChange: 'transform',
           transform: 'translate3d(-1000px, -1000px, 0)',
         }}
       />
 
-      {/* ---------------- 4. Cinematic Vignette ---------------- */}
-      <div className="absolute inset-0 bg-[radial-gradient(125%_105%_at_50%_0%,transparent_55%,rgba(5,8,7,0.85)_100%)]" />
+      {/* Gentle edge falloff */}
+      <div className="absolute inset-0 bg-[radial-gradient(125%_105%_at_50%_0%,transparent_50%,rgba(0,0,0,0.45)_100%)]" />
     </div>
   )
 }

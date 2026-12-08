@@ -18,7 +18,7 @@ const jetbrains = JetBrains_Mono({
 const TITLE = 'Harmonia Mobile — Free Native Music Player for Android'
 const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION
 const DESCRIPTION =
-  'Source-available Android music player powered by React Native and Expo. Free high-quality streaming from JioSaavn and YouTube Music, LRCLib synced lyrics, offline downloads, and native background playback with no subscriptions or Spotify keys.'
+  'Source-available Android music player powered by React Native and Expo. Free high-quality streaming from multiple free sources, LRCLib synced lyrics, offline downloads, and native background playback with no subscriptions or Spotify keys.'
 
 export const metadata: Metadata = {
   // Resolves every relative URL below — and the generated OG image — against
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     'Harmonia Mobile',
     'Android music player',
     'open source music player',
-    'JioSaavn streaming',
+    'direct streaming',
     'YouTube Music client',
     'synced lyrics',
     'LRCLib',
@@ -81,15 +81,15 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
       { url: '/favicon.png', type: 'image/png' },
-      { url: '/harmonia-icon.png', type: 'image/png' },
     ],
     apple: [{ url: '/harmonia-icon.png' }],
   },
 }
 
 export const viewport: Viewport = {
-  themeColor: '#000000',
+  themeColor: '#050505',
   colorScheme: 'dark',
 }
 
@@ -106,7 +106,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="dns-prefetch" href="https://avatars.githubusercontent.com" />
         <link rel="preconnect" href="https://avatars.githubusercontent.com" crossOrigin="anonymous" />
       </head>
-      <body className="antialiased">
+      <body className="antialiased" suppressHydrationWarning>
         <a
           href="#features"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"

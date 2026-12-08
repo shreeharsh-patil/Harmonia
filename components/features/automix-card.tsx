@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Activity, Disc3 } from 'lucide-react'
+
 import { pct } from '@/lib/utils'
 
 /**
@@ -72,12 +72,12 @@ export function AutomixCard() {
       {/* BPM handoff */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Disc3 className="size-3.5 text-[#18C964] animate-spin" style={{ animationDuration: '6s' }} aria-hidden />
+
           <span className="font-mono text-[11px] tabular-nums text-white/80">{OUT_BPM} BPM</span>
         </div>
 
         <div className="relative flex-1 overflow-hidden py-1">
-          <div className="h-px w-full bg-gradient-to-r from-[#18C964]/40 via-white/50 to-[#18C964]/40" />
+          <div className="h-px w-full bg-gradient-to-r from-[#E5E9E6]/40 via-white/50 to-[#E5E9E6]/40" />
           <motion.div
             className="pointer-events-none absolute inset-y-0 left-0 right-1.5 flex items-center will-change-transform"
             animate={isVisible ? { x: ['0%', '100%'] } : { x: '50%' }}
@@ -87,13 +87,13 @@ export function AutomixCard() {
                 : { duration: 0 }
             }
           >
-            <span className="size-1.5 rounded-full bg-[#18C964] shadow-[0_0_10px_2px_rgba(24,201,100,0.7)]" />
+            <span className="size-1.5 rounded-full bg-[#E5E9E6] shadow-[0_0_10px_2px_rgba(229,233,230,0.7)]" />
           </motion.div>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="font-mono text-[11px] tabular-nums text-white/80">{IN_BPM} BPM</span>
-          <Activity className="size-3.5 text-[#A7F3D0] animate-pulse" aria-hidden />
+
         </div>
       </div>
 
@@ -110,8 +110,12 @@ export function AutomixCard() {
           {OUTGOING.map((h, i) => (
             <span
               key={i}
-              className="flex-1 rounded-full bg-gradient-to-t from-white/20 via-white/50 to-white/90"
-              style={{ height: pct(h * 0.66) }}
+              className="automix-wave-bar flex-1 rounded-full bg-gradient-to-t from-white/20 via-white/50 to-white/90"
+              style={{
+                height: pct(h * 0.66),
+                animationDelay: `${-(i % 8) * 0.12}s`,
+                animationDuration: `${1.1 + (i % 5) * 0.11}s`,
+              }}
             />
           ))}
         </div>
@@ -124,22 +128,26 @@ export function AutomixCard() {
           {INCOMING.map((h, i) => (
             <span
               key={i}
-              className="flex-1 rounded-full bg-gradient-to-t from-[#18C964] via-[#18C964]/70 to-[#064E3B]/40"
-              style={{ height: pct(h * 0.58) }}
+              className="automix-wave-bar origin-bottom flex-1 rounded-full bg-gradient-to-t from-[#E5E9E6] via-[#E5E9E6]/70 to-[#545B57]/40"
+              style={{
+                height: pct(h * 0.58),
+                animationDelay: `${-(i % 8) * 0.14}s`,
+                animationDuration: `${1.15 + (i % 5) * 0.12}s`,
+              }}
             />
           ))}
         </div>
 
         {/* Transition window with glowing emerald boundary */}
         <motion.div
-          className="absolute inset-y-0 border-x border-dashed border-[#18C964]/60 bg-[#18C964]/[0.08] shadow-[0_0_15px_rgba(24,201,100,0.12)]"
+          className="absolute inset-y-0 border-x border-dashed border-[#E5E9E6]/60 bg-[#E5E9E6]/[0.08] shadow-[0_0_15px_rgba(229,233,230,0.12)]"
           animate={{
             left: pct(0.5 - overlap / 2),
             width: pct(overlap),
           }}
           transition={{ type: 'spring', stiffness: 240, damping: 25 }}
         >
-          <span className="absolute left-1/2 top-1.5 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#18C964]/30 bg-black/80 px-2 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-wider text-[#18C964] shadow-[0_0_10px_rgba(24,201,100,0.25)]">
+          <span className="absolute left-1/2 top-1.5 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#E5E9E6]/30 bg-black/80 px-2 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-wider text-[#E5E9E6] shadow-[0_0_10px_rgba(229,233,230,0.25)]">
             {seconds === 0 ? 'gapless' : `${seconds}s mix`}
           </span>
         </motion.div>
@@ -149,9 +157,13 @@ export function AutomixCard() {
           {Array.from({ length: 17 }, (_, i) => (
             <span
               key={i}
-              className={i % 4 === 0 ? 'h-3 w-px bg-[#18C964]/80' : 'h-1.5 w-px bg-white/40'}
+              className={i % 4 === 0 ? 'h-3 w-px bg-[#E5E9E6]/80' : 'h-1.5 w-px bg-white/40'}
             />
           ))}
+        </div>
+
+        <div className="automix-playhead pointer-events-none absolute inset-0" aria-hidden="true">
+          <span className="absolute inset-y-0 left-0 w-px bg-white/80 shadow-[0_0_10px_2px_rgba(255,255,255,0.35)]" />
         </div>
       </div>
 
@@ -178,9 +190,9 @@ export function AutomixCard() {
           value={seconds}
           onChange={(e) => setSeconds(Number(e.target.value))}
           aria-valuetext={`${seconds} seconds`}
-          className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/10 outline-none [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#18C964] [&::-webkit-slider-thumb]:shadow-[0_0_10px_2px_rgba(24,201,100,0.6)] [&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#18C964]"
+          className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/10 outline-none [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#E5E9E6] [&::-webkit-slider-thumb]:shadow-[0_0_10px_2px_rgba(229,233,230,0.6)] [&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#E5E9E6]"
           style={{
-            background: `linear-gradient(to right, #18C964 0%, #18C964 ${pct(
+            background: `linear-gradient(to right, #E5E9E6 0%, #E5E9E6 ${pct(
               seconds / 12,
             )}, rgba(255, 255, 255, 0.1) ${pct(seconds / 12)})`,
           }}

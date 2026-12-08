@@ -1,182 +1,101 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
-import { ArrowDownToLine, ArrowUpRight, Github, History, Star } from 'lucide-react'
-import { AppDemo } from '@/components/ui/app-demo'
-import { AmbientAudioWaves } from '@/components/site/ambient-audio-waves'
-import { MagneticButton } from '@/components/ui/magnetic-button'
-import { LiveMetric } from '@/components/ui/live-metric'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Reveal } from '@/components/ui/reveal'
+import { ArrowDownToLine, ArrowDownRight } from 'lucide-react'
 import { useTelemetry } from '@/components/telemetry-provider'
-import { REPO_URL, resolveDownload } from '@/lib/github'
+import { useMotionPreference } from '@/components/motion-preference'
+import { resolveDownload } from '@/lib/github'
 
 export function Hero() {
   const { data } = useTelemetry()
-  const sectionRef = useRef<HTMLElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const { reduceMotion } = useMotionPreference()
+  const download = resolveDownload(data?.latest ?? null)
 
   useEffect(() => {
-    const el = sectionRef.current
-    if (!el) return
+    const video = videoRef.current
+    if (!video) return
 
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        el.dataset.inView = entry?.isIntersecting ? 'true' : 'false'
-      },
-      { threshold: 0 },
-    )
-    io.observe(el)
-
-    const onVisibility = () => {
-      el.dataset.paused = document.hidden ? 'true' : 'false'
+    let inView = false
+    const syncPlayback = () => {
+      if (reduceMotion || document.hidden || !inView) {
+        video.pause()
+      } else {
+        void video.play().catch(() => {})
+      }
     }
-    document.addEventListener('visibilitychange', onVisibility)
+
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = Boolean(entry?.isIntersecting)
+      syncPlayback()
+    })
+    observer.observe(video)
+    document.addEventListener('visibilitychange', syncPlayback)
+    syncPlayback()
 
     return () => {
-      io.disconnect()
-      document.removeEventListener('visibilitychange', onVisibility)
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', syncPlayback)
+      video.pause()
     }
-  }, [])
-
-  const latest = data?.latest ?? null
-  const tag = latest?.tag
-  const releaseCount = data?.releaseCount ?? null
-  const stars = data?.repo?.stars ?? null
-  const download = resolveDownload(latest)
+  }, [reduceMotion])
 
   return (
-    <section ref={sectionRef} id="top" className="relative overflow-hidden pb-12 pt-12 sm:pb-16 sm:pt-16">
-      {/*
-        A film of noise, so the flat black has some tooth to it rather than
-        reading as a dead void. The grid that used to sit here as well is gone:
-        the page-wide one in <Backdrop /> now draws at the same strength, and
-        two 64px grids stacked — one fixed, one scrolling with the section —
-        slid past each other into a moiré.
-      */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 noise opacity-[0.045]" />
-      </div>
-
-      {/* The demo column is sized to the video, not the other way round, so the
-          video fills it with no side gap at either breakpoint. */}
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-9 px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,330px)] lg:gap-14">
-        {/* ------------------------------ copy ------------------------------ */}
-        <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-          {/* Announcement pill */}
-          <Reveal>
-            <a
-              href="#changelog"
-              className="group inline-flex items-center gap-2.5 rounded-full border border-emerald-500/20 bg-[#0A110E]/92 px-3.5 py-1.5 text-[12.5px] transition-[border-color,background-color] duration-300 hover:border-emerald-500/40 hover:bg-[#0A110E]"
-            >
-              <span className="relative flex size-2 shrink-0">
-                <span className="absolute inset-0 rounded-full bg-[#18C964]" />
-                <span className="absolute inset-0 animate-ping rounded-full bg-[#18C964] opacity-40" />
-              </span>
-              {tag ? (
-                <span className="shimmer-text font-mono font-medium">{tag} Released</span>
-              ) : (
-                <Skeleton className="h-3 w-24" />
-              )}
-              <ArrowUpRight
-                className="size-3.5 shrink-0 text-[#929B96] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F5F7F5]"
-                aria-hidden
-              />
-            </a>
-          </Reveal>
-
-          {/* Display headline */}
-          <Reveal delay={0.08}>
-            <h1 className="mt-7 max-w-[18ch] text-balance text-[2.6rem] font-extrabold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.1rem]">
-              <span className="text-[#F5F7F5]">Free Music.</span>
-              <br />
-              <span className="animate-headline-flow inline-block bg-gradient-to-r from-[#F5F7F5] via-[#A7F3D0]/70 to-[#717A75] bg-clip-text text-transparent">
-                Zero Subscriptions.
-              </span>
-            </h1>
-          </Reveal>
-
-          {/* Sub-headline */}
-          <Reveal delay={0.16}>
-            <p className="mt-6 max-w-xl text-pretty text-base leading-[1.7] text-[#A7B0AB] sm:text-[17px]">
-              Play from JioSaavn and YouTube Music, follow synced lyrics, keep tracks offline, and listen in the background — all in one source-available Android player.
-            </p>
-          </Reveal>
-
-          {/* CTAs */}
-          <Reveal delay={0.24}>
-            <div className="mt-9 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-              <MagneticButton
-                href={download.url}
-                download={download.fileName ?? 'Harmonia-mobile.apk'}
-                className="!px-6 !py-3.5"
-                aria-label={
-                  download.isDirect
-                    ? `Download Harmonia Mobile APK ${tag ?? 'latest'}, ${download.size}`
-                    : 'View Harmonia Mobile releases'
-                }
-              >
-                <ArrowDownToLine className="size-4 transition-transform duration-200 group-hover/btn:translate-y-0.5" aria-hidden />
-                <span>Download Latest APK{tag ? ` (${tag})` : ''}</span>
-                {download.isDirect ? (
-                  <span className="ml-1 rounded-full bg-black/10 px-2 py-0.5 font-mono text-[10.5px] font-medium text-black/55">
-                    {download.size}
-                  </span>
-                ) : null}
-              </MagneticButton>
-
-              <MagneticButton
-                href="#changelog"
-                variant="secondary"
-                className="!px-5 !py-3.5"
-              >
-                <History className="size-4" aria-hidden />
-                <span>
-                  View Releases
-                  {releaseCount !== null ? ` (${releaseCount} Builds)` : ''}
-                </span>
-              </MagneticButton>
-            </div>
-          </Reveal>
-
-          {/* Tertiary CTA + trust line */}
-          <Reveal delay={0.32}>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 lg:justify-start">
-              <a
-                href={REPO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 text-[13.5px] text-white/55 transition-colors hover:text-white"
-              >
-                <Github className="size-4" aria-hidden />
-                <span>Star on GitHub</span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[11.5px] text-white/75 transition-colors group-hover:border-[#18C964]/40 group-hover:text-[#18C964]">
-                  <Star className="size-2.5 fill-current" aria-hidden />
-                  <LiveMetric value={stars} digits={3} separator={false} />
-                </span>
-              </a>
-
-              <span className="hidden h-3 w-px bg-white/10 sm:block" aria-hidden />
-
-            <p className="font-mono text-xs uppercase tracking-[0.12em] text-white/40">
-                Android 8.0+ · Free providers · No ads · No Spotify keys
-              </p>
-            </div>
-          </Reveal>
-
-        </div>
-
-        {/* ----------------------------- showcase ---------------------------- */}
-        <motion.div
-          className="relative"
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: 'spring', stiffness: 70, damping: 20, delay: 0.2 }}
+    <section id="top" className="promo-hero relative isolate flex flex-col overflow-hidden text-white">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-20 bg-[#17365c] bg-cover bg-center"
+        style={{ backgroundImage: "url('/listening-hero-poster-optimized.webp')" }}
+      >
+        <video
+          ref={videoRef}
+          className="hero-video h-full w-full object-cover"
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/listening-hero-poster-optimized.webp"
         >
-          {/* Subtle acoustic frequency trails & harmonic ribbon */}
-          <AmbientAudioWaves />
-          <AppDemo />
-        </motion.div>
+          <source src="/listening-hero-optimized.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(4,14,28,0.43)_0%,rgba(4,15,25,0.20)_48%,rgba(3,12,9,0.56)_100%)]" />
+      <div aria-hidden="true" className="hero-transition" />
+
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-6 pb-16 pt-28 sm:px-10 sm:pt-32 lg:px-16 lg:pt-40">
+        <div className="hero-copy flex flex-col items-start text-left">
+        <p className="hero-enter font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-white/80 sm:text-xs">
+          Free music. Made for Android.
+        </p>
+        <h1 className="hero-enter mt-4 text-[clamp(2.75rem,4.8vw,4.65rem)] font-medium leading-[1.02] tracking-[-0.055em] [animation-delay:100ms] sm:mt-5">
+          Your music,<br />your way.
+        </h1>
+        <p className="hero-enter mt-4 max-w-[25rem] text-pretty text-sm leading-relaxed text-white/90 [animation-delay:200ms] sm:mt-5 sm:text-base lg:text-lg">
+          Stream, sing along, and take your favorites offline. A little more freedom for everything you love to hear.
+        </p>
+        <div className="hero-enter mt-6 flex flex-wrap items-center gap-2 [animation-delay:300ms] sm:mt-8 sm:gap-3">
+          <a
+            href={download.url}
+            download={download.isDirect ? download.fileName ?? 'Harmonia-mobile.apk' : undefined}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-xs font-semibold text-[#101b18] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:min-h-12 sm:px-5 sm:text-sm"
+          >
+            <ArrowDownToLine className="size-4" aria-hidden="true" />
+            <span className="sm:hidden">{download.isDirect ? 'Download APK' : 'View releases'}</span>
+            <span className="hidden sm:inline">{download.isDirect ? 'Download for Android' : 'View Android releases'}</span>
+          </a>
+          <a
+            href="#experience"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-4 text-xs font-medium text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:min-h-12 sm:px-5 sm:text-sm"
+          >
+            <span className="sm:hidden">Explore</span>
+            <span className="hidden sm:inline">Explore Harmonia</span>
+            <ArrowDownRight className="size-4" aria-hidden="true" />
+          </a>
+        </div>
+        <p className="hero-enter mt-4 text-xs text-white/75 [animation-delay:400ms]">
+          Android 8.0+ · No ads · No subscriptions
+        </p>
+        </div>
       </div>
     </section>
   )

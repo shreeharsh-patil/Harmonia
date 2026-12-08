@@ -4,15 +4,17 @@ import { useRef, useState, type ReactNode } from 'react'
 import { motion, useMotionTemplate, useMotionValue, useSpring } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
-type Variant = 'primary' | 'secondary' | 'ghost'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'dark'
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    'bg-[#F5F7F5] text-[#050807] font-semibold transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_25px_-5px_rgba(255,255,255,0.22)] active:translate-y-0',
+    'bg-white text-[#111312] font-semibold transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_25px_-5px_rgba(255,255,255,0.22)] active:translate-y-0',
   secondary:
-    'bg-[#0A110E]/92 border border-white/10 text-[#F5F7F5]/90 transition-[background-color,border-color,color,box-shadow] duration-200 hover:border-[#18C964]/40 hover:bg-[#18C964]/[0.08] hover:text-[#F5F7F5] hover:shadow-[0_0_24px_-4px_rgba(24,201,100,0.18)]',
+    'border border-white/25 bg-white/10 text-white/90 transition-[background-color,border-color,color,box-shadow] duration-200 hover:border-white/45 hover:bg-white/20 hover:text-white',
   ghost:
     'text-white/60 hover:text-white hover:bg-white/[0.05] transition-colors duration-200',
+  dark:
+    'bg-[#171917] text-white font-semibold transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_25px_-5px_rgba(0,0,0,0.22)] active:translate-y-0',
 }
 
 type MagneticButtonProps = {
@@ -95,7 +97,7 @@ export function MagneticButton({
   }
 
   const surface = cn(
-    'group/btn relative z-10 inline-flex items-center justify-center gap-2 overflow-hidden rounded-full',
+    'group/btn relative z-10 inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl',
     'px-6 py-3 text-sm select-none w-full h-full',
     'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/80',
     VARIANTS[variant],

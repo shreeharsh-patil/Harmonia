@@ -117,12 +117,14 @@ export function SectionHeading({
   title,
   description,
   align = 'center',
+  onLight = false,
   className,
 }: {
   eyebrow?: string
   title: React.ReactNode
   description?: React.ReactNode
   align?: 'center' | 'left'
+  onLight?: boolean
   className?: string
 }) {
   return (
@@ -135,15 +137,14 @@ export function SectionHeading({
     >
       {eyebrow ? (
         <Reveal>
-          <span className="inline-flex items-center gap-2 rounded-full glass px-3.5 py-1.5 font-mono text-[10.5px] tracking-[0.16em] text-white/55 uppercase">
-            <span className="size-1.5 rounded-full bg-white shadow-[0_0_8px_2px_rgba(255,255,255,0.35)]" />
+          <span className={cn('inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.2em] uppercase', onLight ? 'text-black/55' : 'text-white/65')}>
             {eyebrow}
           </span>
         </Reveal>
       ) : null}
 
       <Reveal delay={0.06}>
-        <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] text-gradient-soft sm:text-4xl md:text-[2.85rem] md:leading-[1.08]">
+        <h2 className={cn('text-balance text-4xl font-medium tracking-[-0.05em] sm:text-5xl md:leading-[1.08]', onLight ? 'text-[#151715]' : 'text-gradient-soft')}>
           {title}
         </h2>
       </Reveal>
@@ -152,7 +153,8 @@ export function SectionHeading({
         <Reveal delay={0.12}>
           <p
             className={cn(
-              'text-pretty text-base leading-relaxed text-white/55',
+              'text-pretty text-base leading-relaxed',
+              onLight ? 'text-black/65' : 'text-white/70',
               align === 'center' && 'mx-auto max-w-xl',
             )}
           >

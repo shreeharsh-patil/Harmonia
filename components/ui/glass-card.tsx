@@ -25,8 +25,8 @@ export function GlassCard({
   const x = useMotionValue(-400)
   const y = useMotionValue(-400)
 
-  const wash = useMotionTemplate`radial-gradient(420px circle at ${x}px ${y}px, rgba(24,201,100,0.06), rgba(255,255,255,0.03) 40%, transparent 70%)`
-  const edge = useMotionTemplate`radial-gradient(320px circle at ${x}px ${y}px, rgba(24,201,100,0.55), rgba(255,255,255,0.3) 45%, transparent 75%)`
+  const wash = useMotionTemplate`radial-gradient(420px circle at ${x}px ${y}px, rgba(255,255,255,0.1), rgba(255,255,255,0.03) 40%, transparent 70%)`
+  const edge = useMotionTemplate`radial-gradient(320px circle at ${x}px ${y}px, rgba(255,255,255,0.5), rgba(255,255,255,0.2) 45%, transparent 75%)`
 
   function onMove(e: React.PointerEvent<HTMLDivElement>) {
     if (!interactive || e.pointerType === 'touch') return
@@ -65,7 +65,7 @@ export function GlassCard({
       className={cn(
         'group/card relative overflow-hidden rounded-[22px] glass',
         'transition-[transform,border-color,box-shadow] duration-300 [transition-timing-function:var(--ease-out-expo)]',
-        interactive && 'hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_20px_50px_-20px_rgba(24,201,100,0.18)]',
+        interactive && 'hover:-translate-y-1 hover:border-white/30 hover:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.55)]',
         className,
       )}
     >

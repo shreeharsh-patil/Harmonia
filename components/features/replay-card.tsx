@@ -39,18 +39,18 @@ export function ReplayCard() {
           </div>
 
           {/* Harmonia icon */}
-          <LogoMark className="size-8 shrink-0 opacity-80" />
+          <LogoMark white className="size-8 shrink-0 opacity-80" />
         </div>
 
         <div className="relative mt-3.5 flex flex-col gap-2 border-t border-white/[0.06] pt-2.5">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/40">Offline Cache</span>
-            <span className="font-mono text-[9.5px] text-[#18C964]">1.2 GB / 8.0 GB</span>
+            <span className="font-mono text-[9.5px] text-[#E5E9E6]">1.2 GB / 8.0 GB</span>
           </div>
           {/* Animated storage bar (GPU scaleX) */}
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
             <motion.div
-              className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#18C964] via-[#A7F3D0] to-[#18C964]"
+              className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#E5E9E6] via-[#F0F2F1] to-[#E5E9E6]"
               initial={{ scaleX: 0 }}
               whileInView={{ scaleX: 0.35 }}
               viewport={{ once: true }}
@@ -67,7 +67,7 @@ export function ReplayCard() {
         {ROWS.map((row, i) => (
           <motion.div
             key={row.title}
-            className="group/row flex cursor-default items-center gap-2.5 rounded-lg border border-line bg-white/[0.02] px-2.5 py-2 transition-[transform,border-color,background-color] duration-200 hover:border-[#18C964]/40 hover:bg-[#18C964]/[0.05] hover:translate-x-1"
+            className="group/row flex cursor-default items-center gap-2.5 rounded-lg border border-line bg-white/[0.02] px-2.5 py-2 transition-[transform,border-color,background-color] duration-200 hover:border-[#E5E9E6]/40 hover:bg-[#E5E9E6]/[0.05] hover:translate-x-1"
             initial={{ opacity: 0, x: -8 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
@@ -77,7 +77,7 @@ export function ReplayCard() {
               className={cn(
                 'grid size-5 shrink-0 place-items-center rounded-full font-mono text-[10px] font-semibold tabular-nums transition-colors',
                 row.rank === 1
-                  ? 'bg-[#18C964] text-black shadow-[0_0_8px_rgba(24,201,100,0.5)]'
+                  ? 'bg-[#E5E9E6] text-black shadow-[0_0_8px_rgba(229,233,230,0.5)]'
                   : 'bg-white/[0.08] text-white/60 group-hover/row:bg-white/20 group-hover/row:text-white',
               )}
             >
@@ -91,7 +91,7 @@ export function ReplayCard() {
               <span className="block truncate text-[10.5px] text-white/40">{row.subtitle}</span>
             </span>
 
-            <span className="shrink-0 font-mono text-[9.5px] tabular-nums text-white/50 group-hover/row:text-[#18C964]">
+            <span className="shrink-0 font-mono text-[9.5px] tabular-nums text-white/50 group-hover/row:text-[#E5E9E6]">
               {row.count}
             </span>
           </motion.div>

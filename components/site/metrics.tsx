@@ -1,6 +1,5 @@
 'use client'
 
-import { Download, Package, ShieldCheck, Star } from 'lucide-react'
 import { GlassCard } from '@/components/ui/glass-card'
 import { LiveMetric } from '@/components/ui/live-metric'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -35,7 +34,6 @@ export function Metrics() {
           <RevealItem>
             <MetricTile
               href={`${REPO_URL}/stargazers`}
-              icon={<Star className="size-4 text-white/70" aria-hidden />}
               value={<LiveMetric value={stars} digits={3} separator={false} />}
               label="Stargazers on GitHub"
               foot={
@@ -50,7 +48,6 @@ export function Metrics() {
           <RevealItem>
             <MetricTile
               href={RELEASES_URL}
-              icon={<Package className="size-4 text-white/70" aria-hidden />}
               value={<LiveMetric value={releases} digits={1} />}
               label="Production & Beta Releases"
               foot={
@@ -69,7 +66,6 @@ export function Metrics() {
           <RevealItem>
             <MetricTile
               href="https://github.com/shreeharsh-patil/Harmonia/releases"
-              icon={<Download className="size-4 text-white/70" aria-hidden />}
               value={<LiveMetric value={downloads} digits={2} />}
               label="APK Downloads"
               foot={
@@ -91,8 +87,7 @@ export function Metrics() {
           {/* Free / license — the one static tile, and deliberately so. */}
           <RevealItem>
             <MetricTile
-              href={`${REPO_URL}/blob/main/LICENSE`}
-              icon={<ShieldCheck className="size-4 text-white/70" aria-hidden />}
+              href={REPO_URL}
               value={<span className="tnum">100%</span>}
               label="Free — no ads, no subscriptions"
               foot={
@@ -110,13 +105,11 @@ export function Metrics() {
 
 function MetricTile({
   href,
-  icon,
   value,
   label,
   foot,
 }: {
   href: string
-  icon: React.ReactNode
   value: React.ReactNode
   label: string
   foot: React.ReactNode
@@ -129,19 +122,13 @@ function MetricTile({
         rel="noopener noreferrer"
         className="flex h-full flex-col gap-3 p-5"
       >
-        <div className="flex items-center gap-2">
-          <span className="grid size-8 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.04]">
-            {icon}
-          </span>
-        </div>
-
         <p className="text-[2.15rem] font-bold leading-none tracking-[-0.04em] text-white">
           {value}
         </p>
 
-        <p className="text-sm leading-snug text-white/55">{label}</p>
+        <p className="text-sm leading-snug text-white/75">{label}</p>
 
-        <p className="mt-auto pt-2 font-mono text-xs uppercase tracking-[0.1em] text-white/40">
+        <p className="mt-auto pt-2 font-mono text-xs uppercase tracking-[0.1em] text-white/60">
           {foot}
         </p>
       </a>

@@ -1,0 +1,935 @@
+.record-wall-experience {
+  --font-ui: 'Manrope', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --ink: #17181c;
+  --soft: rgba(23, 24, 28, 0.46);
+  --bg: #e9e9ec;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-unfold: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+/* Stage and 1600x893 design canvas */
+.record-wall-experience .stage {
+  position: relative;
+  width: 100%;
+  height: clamp(420px, 56vw, 760px);
+  overflow: hidden;
+  background: var(--bg);
+  border-radius: 18px;
+  box-shadow: 0 24px 70px -35px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.record-wall-experience .stage:focus-visible,
+.record-wall-experience .stage button:focus-visible {
+  outline: 2px solid #17181c;
+  outline-offset: 3px;
+}
+
+.record-wall-experience .stage button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.record-wall-experience .canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1600px;
+  height: 893px;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.record-wall-experience .room-photo {
+  position: absolute;
+  inset: 0;
+  width: 1600px;
+  height: 893px;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* Wall projected smart-home interface */
+.record-wall-experience .wall {
+  position: absolute;
+  left: 240px;
+  top: 62px;
+  width: 1025px;
+  height: 578px;
+  z-index: 10;
+}
+
+/* Wall view: cover row */
+.record-wall-experience .cover-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 158px;
+  height: 250px;
+  overflow: hidden;
+  cursor: grab;
+  z-index: 15;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.36s var(--ease),
+    transform 0.36s var(--ease);
+  touch-action: pan-y;
+}
+
+.record-wall-experience .cover-row.is-dragging {
+  cursor: grabbing;
+}
+
+.record-wall-experience .cover-row.is-hidden {
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+}
+
+.record-wall-experience .cover-track {
+  position: absolute;
+  top: 42px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  will-change: transform;
+  transition: transform 0.7s var(--ease);
+}
+
+.record-wall-experience .cover-row.is-dragging .cover-track {
+  transition: none;
+}
+
+.record-wall-experience .cover-card {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #dcdce2;
+  margin: 0;
+  transform: scale(1);
+  box-shadow: 0 14px 26px -14px rgba(54, 42, 86, 0.36);
+  transition:
+    transform 0.6s var(--ease),
+    margin 0.6s var(--ease),
+    box-shadow 0.6s var(--ease);
+}
+
+.record-wall-experience .cover-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.record-wall-experience .cover-card.is-focused {
+  transform: scale(1.3);
+  margin-left: 22px;
+  margin-right: 22px;
+  z-index: 4;
+  box-shadow: 0 18px 34px -14px rgba(48, 36, 82, 0.44);
+}
+
+.record-wall-experience .cover-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.38;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.3s var(--ease);
+}
+
+.record-wall-experience .cover-caption-artist {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.record-wall-experience .cover-caption-title {
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.record-wall-experience .cover-caption-year {
+  font-weight: 400;
+  color: var(--soft);
+}
+
+/* Wall hint */
+.record-wall-experience .wall-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 108px;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--soft);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 12;
+  opacity: 1;
+  transition: opacity 0.3s var(--ease);
+}
+
+.record-wall-experience .wall-hint.is-hidden {
+  opacity: 0;
+}
+
+/* Shelf view: pulled record stage */
+.record-wall-experience .record-stage {
+  position: absolute;
+  top: 143px;
+  left: 50%;
+  width: 260px;
+  height: 260px;
+  margin-left: -160px;
+  z-index: 20;
+  pointer-events: none;
+  transform-origin: center center;
+}
+
+.record-wall-experience .record-stage.is-active {
+  pointer-events: auto;
+}
+
+/* Vinyl disc */
+.record-wall-experience .vinyl-wrap {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 236px;
+  height: 236px;
+  z-index: 1;
+  opacity: 0;
+  transform: translateX(0);
+  pointer-events: none;
+  transition:
+    transform 0.8s var(--ease),
+    opacity 0.25s var(--ease);
+}
+
+.record-wall-experience .vinyl-wrap.is-visible {
+  opacity: 1;
+}
+
+.record-wall-experience .vinyl-wrap.is-out {
+  transform: translateX(128px);
+  pointer-events: auto;
+}
+
+.record-wall-experience .vinyl-wrap.is-retracting {
+  transform: translateX(0);
+  pointer-events: none;
+  transition:
+    transform 0.34s var(--ease),
+    opacity 0.22s var(--ease);
+}
+
+.record-wall-experience .vinyl-disc {
+  position: relative;
+  width: 236px;
+  height: 236px;
+  border-radius: 50%;
+  display: block;
+  background:
+    radial-gradient(
+      circle at center,
+      #111215 0px,
+      #111215 41px,
+      #0a0b0d 42px,
+      #17181d 44px,
+      #101114 46px
+    ),
+    repeating-radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.045) 0px,
+      rgba(255, 255, 255, 0.045) 0.7px,
+      rgba(0, 0, 0, 0) 0.7px,
+      rgba(0, 0, 0, 0) 2.4px
+    ),
+    radial-gradient(
+      circle at center,
+      #15161a 0%,
+      #101114 78%,
+      #1d1e24 96%,
+      #0d0e11 100%
+    );
+  box-shadow:
+    0 20px 38px -14px rgba(23, 24, 28, 0.42),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  animation: vinyl-spin 1.8s linear infinite;
+  animation-play-state: paused;
+}
+
+.record-wall-experience .vinyl-disc::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 25deg,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0.13) 26deg,
+    rgba(255, 255, 255, 0) 56deg,
+    rgba(255, 255, 255, 0) 180deg,
+    rgba(255, 255, 255, 0.11) 208deg,
+    rgba(255, 255, 255, 0) 240deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
+  pointer-events: none;
+}
+
+.record-wall-experience .vinyl-disc::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at center,
+    transparent 0px,
+    transparent 1.9px,
+    rgba(255, 255, 255, 0.032) 2.2px,
+    transparent 2.6px
+  );
+  pointer-events: none;
+}
+
+.record-wall-experience .vinyl-disc.is-spinning {
+  animation-play-state: running;
+}
+
+@keyframes vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.record-wall-experience .vinyl-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 80px;
+  height: 80px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.18),
+    0 0 0 2px #0f1013;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 8px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.record-wall-experience .vinyl-label-top,
+.record-wall-experience .vinyl-label-bottom {
+  font-family: var(--font-mono);
+  font-size: 5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  max-width: 58px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.78;
+}
+
+.record-wall-experience .vinyl-spindle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #f2f2f5;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Sleeve */
+.record-wall-experience .sleeve-btn {
+  position: absolute;
+  inset: 0;
+  width: 260px;
+  height: 260px;
+  z-index: 2;
+  border-radius: 3px;
+  overflow: hidden;
+  display: none;
+  box-shadow:
+    0 28px 54px -16px rgba(23, 24, 28, 0.34),
+    0 8px 18px -8px rgba(23, 24, 28, 0.16);
+  transform-origin: center center;
+  will-change: transform, filter;
+}
+
+.record-wall-experience .sleeve-btn.is-shown {
+  display: block;
+}
+
+.record-wall-experience .sleeve-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.record-wall-experience .sleeve-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.24),
+    inset -1px 0 2px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+/* Tonearm */
+.record-wall-experience .tonearm-wrap {
+  position: absolute;
+  left: 392px;
+  top: 48px;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s var(--ease);
+}
+
+.record-wall-experience .tonearm-wrap.is-visible {
+  opacity: 1;
+}
+
+.record-wall-experience .tonearm-pivot {
+  position: absolute;
+  left: -11px;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 3px 10px rgba(23, 24, 28, 0.14);
+}
+
+.record-wall-experience .tonearm-pivot::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.record-wall-experience .tonearm-arm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  transform: rotate(-8deg);
+  transition: transform 0.9s var(--ease);
+}
+
+.record-wall-experience .tonearm-arm.is-playing {
+  transform: rotate(27deg);
+}
+
+.record-wall-experience .tonearm-counterweight {
+  position: absolute;
+  left: -3px;
+  top: -19px;
+  width: 6px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.record-wall-experience .tonearm-rod {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 2px;
+  height: 112px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+
+.record-wall-experience .tonearm-headshell {
+  position: absolute;
+  left: -3.5px;
+  top: 108px;
+  width: 7px;
+  height: 15px;
+  border-radius: 1.5px;
+  background: var(--ink);
+  transform-origin: center top;
+  transform: rotate(20deg);
+}
+
+.record-wall-experience .tonearm-headshell::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: 6px;
+  width: 5px;
+  height: 1.4px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+
+/* Shelf view: title block */
+.record-wall-experience .title-block {
+  position: absolute;
+  left: 28px;
+  bottom: 114px;
+  max-width: 470px;
+  z-index: 22;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition:
+    opacity 0.45s var(--ease),
+    transform 0.45s var(--ease);
+}
+
+.record-wall-experience .title-block.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.record-wall-experience .title-artist {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  opacity: 0.72;
+  margin-bottom: 6px;
+}
+
+.record-wall-experience .title-album {
+  font-family: var(--font-ui);
+  font-size: 44px;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  margin: 0;
+  word-break: break-word;
+}
+
+.record-wall-experience .title-meta {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--soft);
+  margin-top: 9px;
+}
+
+.record-wall-experience .wall.is-compact .title-block {
+  left: 16px;
+  max-width: 58%;
+}
+
+.record-wall-experience .wall.is-compact .title-album {
+  font-size: 27px;
+}
+
+/* Shelf view: player card */
+.record-wall-experience .player-card {
+  position: absolute;
+  right: 28px;
+  bottom: 114px;
+  width: 236px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(23, 24, 28, 0.09);
+  box-shadow: 0 14px 30px -14px rgba(23, 24, 28, 0.18);
+  z-index: 25;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition:
+    opacity 0.45s var(--ease),
+    transform 0.45s var(--ease);
+}
+
+.record-wall-experience .player-card.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.record-wall-experience .player-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.record-wall-experience .player-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: block;
+  box-shadow: 0 4px 10px -4px rgba(23, 24, 28, 0.25);
+}
+
+.record-wall-experience .player-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.record-wall-experience .player-primary {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.record-wall-experience .player-track {
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.record-wall-experience .eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  flex-shrink: 0;
+  padding-bottom: 1px;
+}
+
+.record-wall-experience .eq-bar {
+  width: 2px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--ink);
+  opacity: 0.32;
+  transform-origin: bottom center;
+  transition: opacity 0.25s var(--ease);
+}
+
+.record-wall-experience .player-card.is-playing .eq-bar {
+  opacity: 0.9;
+  animation: eq-bounce 0.8s ease-in-out infinite alternate;
+}
+
+.record-wall-experience .player-card.is-playing .eq-bar:nth-child(1) {
+  animation-duration: 0.62s;
+  animation-delay: -0.1s;
+}
+
+.record-wall-experience .player-card.is-playing .eq-bar:nth-child(2) {
+  animation-duration: 0.48s;
+  animation-delay: -0.32s;
+}
+
+.record-wall-experience .player-card.is-playing .eq-bar:nth-child(3) {
+  animation-duration: 0.74s;
+  animation-delay: -0.2s;
+}
+
+.record-wall-experience .player-card.is-playing .eq-bar:nth-child(4) {
+  animation-duration: 0.54s;
+  animation-delay: -0.45s;
+}
+
+@keyframes eq-bounce {
+  0% {
+    height: 3px;
+  }
+  50% {
+    height: 13px;
+  }
+  100% {
+    height: 5px;
+  }
+}
+
+.record-wall-experience .player-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(23, 24, 28, 0.08);
+}
+
+.record-wall-experience .player-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  transition:
+    background-color 0.2s var(--ease),
+    transform 0.15s var(--ease);
+}
+
+.record-wall-experience .player-btn:hover {
+  background: rgba(23, 24, 28, 0.08);
+}
+
+.record-wall-experience .player-btn:active {
+  transform: scale(0.94);
+}
+
+.record-wall-experience .player-btn-play {
+  width: 28px;
+  height: 28px;
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.record-wall-experience .player-btn-play:hover {
+  background: #2b2d34;
+}
+
+.record-wall-experience .wall.is-compact .player-card {
+  right: 16px;
+  width: auto;
+  padding: 7px 9px;
+}
+
+.record-wall-experience .wall.is-compact .player-top {
+  display: none;
+}
+
+.record-wall-experience .wall.is-compact .player-controls {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  gap: 8px;
+}
+
+/* Shelf of 44 spines on the ledge */
+.record-wall-experience .shelf {
+  position: absolute;
+  left: 420px;
+  bottom: 224px;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.record-wall-experience .shelf-shadow {
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  bottom: -5px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(23, 24, 28, 0.28) 0%,
+    rgba(23, 24, 28, 0.14) 55%,
+    rgba(23, 24, 28, 0) 100%
+  );
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+.record-wall-experience .shelf-spines {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.9px;
+  pointer-events: auto;
+}
+
+.record-wall-experience .spine {
+  position: relative;
+  width: 17.4px;
+  height: var(--h, 106px);
+  background: var(--bg);
+  color: var(--fg);
+  border-radius: 1.5px 1.5px 0 0;
+  box-shadow:
+    inset 2px 0 1px rgba(255, 255, 255, 0.28),
+    inset -2px 0 2px rgba(0, 0, 0, 0.24),
+    0 1px 2px rgba(23, 24, 28, 0.16);
+  transform-origin: bottom center;
+  transform: rotate(var(--lean, 0deg));
+  transition:
+    transform 0.28s var(--ease),
+    filter 0.28s var(--ease);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 4px 0 5px;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.record-wall-experience .spine.is-hidden-responsive {
+  display: none;
+}
+
+.record-wall-experience .spine:hover,
+.record-wall-experience .spine:focus-visible {
+  transform: translateY(-12px) rotate(var(--lean, 0deg));
+  z-index: 6;
+}
+
+.record-wall-experience .spine.is-pulled,
+.record-wall-experience .spine.is-pulled:hover,
+.record-wall-experience .spine.is-pulled:focus-visible {
+  transform: translateY(-34px) rotate(0deg);
+  filter: brightness(0.76);
+  z-index: 8;
+}
+
+.record-wall-experience .spine-glyph {
+  width: 6.5px;
+  height: 6.5px;
+  flex-shrink: 0;
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.record-wall-experience .spine-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  max-height: calc(var(--h, 106px) - 20px);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  gap: 3.5px;
+  pointer-events: none;
+  text-rendering: geometricPrecision;
+}
+
+.record-wall-experience .spine-title {
+  font-family: var(--font-ui);
+  font-size: 6.6px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.record-wall-experience .spine-artist {
+  font-family: var(--font-mono);
+  font-size: 5.2px;
+  font-weight: 400;
+  opacity: 0.75;
+  letter-spacing: 0.01em;
+}
+
+/* Shelf hover tooltip */
+.record-wall-experience .shelf-tooltip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 45;
+  background: var(--ink);
+  color: #ffffff;
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-size: 10px;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -100%) translateY(4px);
+  transition:
+    opacity 0.16s var(--ease),
+    transform 0.16s var(--ease);
+  box-shadow: 0 8px 20px -6px rgba(23, 24, 28, 0.35);
+}
+
+.record-wall-experience .shelf-tooltip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--ink);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.record-wall-experience .shelf-tooltip.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -100%) translateY(0);
+}
+
+.record-wall-experience .tooltip-title {
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.record-wall-experience .tooltip-artist {
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.6);
+  margin-left: 5px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='on']) .record-wall-experience *,
+  html:not([data-motion='on']) .record-wall-experience *::before,
+  html:not([data-motion='on']) .record-wall-experience *::after {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  html:not([data-motion='on']) .record-wall-experience .vinyl-disc.is-spinning {
+    animation: none !important;
+  }
+}

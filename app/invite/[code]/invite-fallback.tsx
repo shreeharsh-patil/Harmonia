@@ -16,7 +16,7 @@ export function InviteFallback() {
   }, [])
 
   return (
-    <main className="grid min-h-screen place-items-center bg-black px-6 text-white">
+    <main className="grid min-h-screen place-items-center bg-[linear-gradient(145deg,#171918,#050505_70%)] px-6 text-white">
       <div className="max-w-md text-center">
         <p className="font-mono text-xs uppercase tracking-[0.28em] text-white/40">Harmonia Jam</p>
         <h1 className="mt-5 text-4xl font-bold tracking-tight">Opening your invite…</h1>
@@ -24,7 +24,7 @@ export function InviteFallback() {
           Harmonia is not available on this device. Continue to GitHub to download the Android app.
         </p>
         <a
-          className="mt-8 inline-flex rounded-full border border-white/20 bg-white px-6 py-3 text-sm font-semibold text-black"
+          className="mt-8 inline-flex rounded-xl border border-white/20 bg-white px-6 py-3 text-sm font-semibold text-[#111312]"
           href={GITHUB_REPOSITORY}
         >
           Get Harmonia on GitHub

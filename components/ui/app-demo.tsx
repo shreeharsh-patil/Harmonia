@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useMotionPreference } from '@/components/motion-preference'
 
 /**
  * The real app, running.
  */
 export function AppDemo({ className }: { className?: string }) {
+  const { reduceMotion } = useMotionPreference()
   const wrapperRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const manuallyPausedRef = useRef(false)
@@ -25,10 +27,9 @@ export function AppDemo({ className }: { className?: string }) {
     video.addEventListener('pause', sync)
     sync()
 
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     let inView = true
 
-    if (!motionQuery.matches) {
+    if (!reduceMotion) {
       void video.play().then(sync, sync)
     }
 
@@ -40,7 +41,7 @@ export function AppDemo({ className }: { className?: string }) {
         if (wrapper) {
           wrapper.dataset.inView = inView ? 'true' : 'false'
         }
-        if (inView && !motionQuery.matches && !document.hidden && !manuallyPausedRef.current) {
+        if (inView && !reduceMotion && !document.hidden && !manuallyPausedRef.current) {
           void video.play().catch(() => {})
         } else {
           video.pause()
@@ -56,7 +57,7 @@ export function AppDemo({ className }: { className?: string }) {
       }
       if (document.hidden) {
         video.pause()
-      } else if (inView && !motionQuery.matches && !manuallyPausedRef.current) {
+      } else if (inView && !reduceMotion && !manuallyPausedRef.current) {
         void video.play().catch(() => {})
       }
     }
@@ -69,7 +70,7 @@ export function AppDemo({ className }: { className?: string }) {
       video.removeEventListener('playing', sync)
       video.removeEventListener('pause', sync)
     }
-  }, [])
+  }, [reduceMotion])
 
   // The cap matches the hero's demo column exactly, so on large screens the
   // video fills that column with no side gap, and on small ones it simply
@@ -79,14 +80,14 @@ export function AppDemo({ className }: { className?: string }) {
       ref={wrapperRef}
       className={cn('relative mx-auto w-full max-w-[330px] transform-gpu', className)}
     >
-      {/* Soft emerald ambient backlight */}
+      {/* Soft sky-blue ambient backlight */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -inset-8 -z-10 rounded-[56px] bg-[radial-gradient(ellipse_at_center,rgba(24,201,100,0.22)_0%,rgba(6,78,59,0.12)_45%,transparent_72%)] opacity-80"
+        className="pointer-events-none absolute -inset-8 -z-10 rounded-[56px] bg-[radial-gradient(ellipse_at_center,rgba(139,205,255,0.28)_0%,rgba(56,132,230,0.14)_45%,transparent_72%)] opacity-80"
         style={{ contain: 'paint' }}
       />
 
-      <div className="relative overflow-hidden rounded-[34px] border border-white/15 bg-surface shadow-[0_50px_100px_-30px_rgba(0,0,0,0.95),0_0_35px_-8px_rgba(24,201,100,0.2)]">
+      <div className="relative overflow-hidden rounded-[34px] border border-white/25 bg-surface shadow-[0_50px_100px_-30px_rgba(0,15,45,0.8),0_0_35px_-8px_rgba(120,190,255,0.25)]">
         {/* Specular edge sheen on top glass */}
         <div
           aria-hidden

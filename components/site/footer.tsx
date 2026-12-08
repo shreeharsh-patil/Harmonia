@@ -15,16 +15,15 @@ const COLUMNS = [
       { label: 'Audio Engine', href: '#audio-engine' },
       { label: 'Releases', href: '#releases' },
       { label: 'Install guide', href: '#install' },
+      { label: 'Listening room', href: '#listening-room' },
     ],
   },
   {
     title: 'Project',
     links: [
       { label: 'Harmonia Mobile on GitHub', href: REPO_URL, external: true },
-      { label: 'Harmonia Backend Repo', href: 'https://github.com/shreeharsh-patil/Backend-Harmonia', external: true },
       { label: 'All Releases & APKs', href: RELEASES_URL, external: true },
       { label: 'Issue Tracker', href: ISSUES_URL, external: true },
-      { label: 'License', href: `${REPO_URL}/blob/main/LICENSE`, external: true },
     ],
   },
   {
@@ -43,27 +42,17 @@ export function Footer() {
   const year = 2026
 
   return (
-    <footer className="relative mt-8 border-t border-line px-6 pb-10 pt-16">
-      {/* Ambient wash so the page doesn't just stop. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 opacity-50"
-        style={{
-          background:
-            'radial-gradient(70% 100% at 50% 100%, rgba(255,255,255,0.09), transparent 70%)',
-        }}
-      />
-
+    <footer className="relative border-t border-black/10 bg-paper px-6 pb-10 pt-16">
       <div className="mx-auto max-w-6xl">
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-4 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           {/* Brand */}
           <div className="col-span-2 flex flex-col gap-4 sm:col-span-4 lg:col-span-1">
             <div className="flex items-center">
-              <LogoWordmark className="-my-2 h-[52px]" />
+              <LogoWordmark white dark className="-my-2 h-[52px]" />
             </div>
 
-            <p className="max-w-xs text-pretty text-[15px] leading-relaxed text-white/50">
-              Free, source-available music player for Android. Direct JioSaavn and YouTube Music streaming,
+            <p className="max-w-xs text-pretty text-[15px] leading-relaxed text-black/65">
+              Free, source-available music player for Android. Direct high-quality streaming,
               LRCLib synced lyrics, offline downloads, and native background playback. No Spotify keys. No subscriptions.
             </p>
 
@@ -72,12 +61,12 @@ export function Footer() {
                 href={REPO_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 rounded-full glass px-3 py-1.5 text-[12.5px] text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white"
+                className="group inline-flex items-center gap-2 rounded-full border border-black/10 bg-black/[0.03] px-3 py-1.5 text-[12.5px] text-black/70 transition-colors hover:bg-black/[0.07] hover:text-black"
               >
                 <Github className="size-3.5" aria-hidden />
                 Star
-                <span className="inline-flex items-center gap-1 font-mono text-[11.5px] text-white/70">
-                  <Star className="size-2.5 fill-white/70" aria-hidden />
+                <span className="inline-flex items-center gap-1 font-mono text-[11.5px] text-black/65">
+                  <Star className="size-2.5 fill-current" aria-hidden />
                   <LiveMetric value={stars} digits={3} separator={false} />
                 </span>
               </a>
@@ -86,7 +75,7 @@ export function Footer() {
                 href={ISSUES_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-[12.5px] text-white/60 transition-colors hover:bg-white/[0.07] hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-black/[0.03] px-3 py-1.5 text-[12.5px] text-black/65 transition-colors hover:bg-black/[0.07] hover:text-black"
               >
                 <Bug className="size-3.5" aria-hidden />
                 Report an issue
@@ -97,7 +86,7 @@ export function Footer() {
           {/* Link columns */}
           {COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title} className="flex flex-col gap-3">
-              <p className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-white/30">
+              <p className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-black/55">
                 {col.title}
               </p>
               <ul className="flex flex-col gap-2.5">
@@ -108,7 +97,7 @@ export function Footer() {
                       {...('external' in link && link.external
                         ? { target: '_blank', rel: 'noopener noreferrer' }
                         : {})}
-                      className="group inline-flex items-center gap-1 text-sm text-white/55 transition-colors hover:text-white"
+                      className="group inline-flex items-center gap-1 text-sm text-black/70 transition-colors hover:text-black"
                     >
                       {link.label}
                       {'external' in link && link.external ? (
@@ -127,20 +116,20 @@ export function Footer() {
 
         {/* Legal */}
         <Reveal delay={0.05}>
-          <div className="mt-14 flex flex-col gap-5 border-t border-line pt-7">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10.5px] uppercase tracking-[0.1em] text-white/30">
+          <div className="mt-14 flex flex-col gap-5 border-t border-black/10 pt-7">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10.5px] uppercase tracking-[0.1em] text-black/55">
               <span className="inline-flex items-center gap-1.5">
                 <Scale className="size-3" aria-hidden />
                 Source-Available
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Heart className="size-3 text-white/45" aria-hidden />
+                <Heart className="size-3 text-black/55" aria-hidden />
                 Built by{' '}
                 <a
                   href="https://github.com/shreeharsh-patil"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-white/55 underline decoration-white/20 underline-offset-2 transition-colors hover:text-white"
+                  className="text-black/65 underline decoration-black/25 underline-offset-2 transition-colors hover:text-black"
                 >
                   @shreeharsh-patil
                 </a>
@@ -148,15 +137,15 @@ export function Footer() {
               <span>© {year} Harmonia Mobile</span>
             </div>
 
-            <p className="max-w-4xl text-pretty text-[12.5px] leading-relaxed text-white/35">
+            <p className="max-w-4xl text-pretty text-[12.5px] leading-relaxed text-black/60">
               Personal, source-available project shared for educational and personal use. All audio is sourced
-              from free, publicly accessible providers (JioSaavn, YouTube Music, LRCLib) and local device files.
+              from free, publicly accessible providers (streaming providers, LRCLib) and local device files.
               No Spotify API or credentials are used or required. Harmonia does not host, upload, or store copyrighted
               media. The developer takes no responsibility for how this software is used. Use at your own risk in compliance
               with applicable terms of service.
             </p>
 
-            <p className="text-xs text-white/30">
+            <p className="text-xs text-black/50">
               Repository telemetry on this page is fetched live from the GitHub REST API and cached for five minutes.
             </p>
           </div>

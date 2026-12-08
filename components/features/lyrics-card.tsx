@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Languages } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
+import { useMotionPreference } from '@/components/motion-preference'
 
 import {
   LINE_FALLOFF_ALPHA,
@@ -99,6 +100,7 @@ const TOTAL_MS = LINES[LINES.length - 1]!.endMs + LINE_GAP_MS * 3
  * browser's equivalent of the app's `animateFloatAsState`.
  */
 export function LyricsCard() {
+  const { reduceMotion } = useMotionPreference()
   const [translate, setTranslate] = useState(false)
 
   const stageRef = useRef<HTMLDivElement>(null)
@@ -227,7 +229,6 @@ export function LyricsCard() {
       }
     }
 
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     let elapsedOffset = 0
 
     function stopLoop() {
@@ -242,7 +243,7 @@ export function LyricsCard() {
     }
 
     function frame(now: number) {
-      if (!onScreen || document.hidden || motionQuery.matches) {
+      if (!onScreen || document.hidden || reduceMotion) {
         raf = 0
         return
       }
@@ -252,7 +253,7 @@ export function LyricsCard() {
     }
 
     function startLoop() {
-      if (raf || !onScreen || document.hidden || motionQuery.matches) return
+      if (raf || !onScreen || document.hidden || reduceMotion) return
       start = performance.now()
       raf = requestAnimationFrame(frame)
     }
@@ -295,17 +296,7 @@ export function LyricsCard() {
     }
     document.addEventListener('visibilitychange', onVisibility)
 
-    const onMotionChange = (e: MediaQueryListEvent) => {
-      if (e.matches) {
-        stopLoop()
-        paint(LINES[1]?.timeMs ? LINES[1].timeMs + 650 : 1200)
-      } else {
-        startLoop()
-      }
-    }
-    motionQuery.addEventListener('change', onMotionChange)
-
-    if (motionQuery.matches) {
+    if (reduceMotion) {
       paint(LINES[1]?.timeMs ? LINES[1].timeMs + 650 : 1200)
     } else {
       startLoop()
@@ -316,9 +307,8 @@ export function LyricsCard() {
       io.disconnect()
       ro.disconnect()
       document.removeEventListener('visibilitychange', onVisibility)
-      motionQuery.removeEventListener('change', onMotionChange)
     }
-  }, [])
+  }, [reduceMotion])
 
   // Opening or closing the translation track changes every row's height, so
   // the cached offsets are stale until the rows have been re-measured.
@@ -341,7 +331,7 @@ export function LyricsCard() {
               : 'border-line bg-white/[0.04] text-white/45 hover:text-white',
           )}
         >
-          <Languages className="size-3" aria-hidden />
+
           {translate ? 'ES on' : 'Translate'}
         </button>
       </div>

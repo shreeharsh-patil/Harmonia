@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { AlertTriangle, Check, Pause, Play, Zap } from 'lucide-react'
+import { Pause, Play } from 'lucide-react'
 import { cn, pct } from '@/lib/utils'
+import { useMotionPreference } from '@/components/motion-preference'
 
 /** Fraction of the timeline where Harmonia hands off fast-start audio to high-quality stream. */
 const HANDOFF = 0.42
@@ -43,6 +44,7 @@ function createLaneRefs(): LaneRefs {
  * produces zero per-frame React re-renders and zero layout thrashing.
  */
 export function PipelineVisualizer() {
+  const { reduceMotion } = useMotionPreference()
   const [playing, setPlaying] = useState(true)
   const [phase, setPhase] = useState({ upgraded: false, stalling: false })
 
@@ -63,9 +65,8 @@ export function PipelineVisualizer() {
     const container = containerRef.current
     if (!container) return
 
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    reducedMotionRef.current = motionQuery.matches
-    if (motionQuery.matches) {
+    reducedMotionRef.current = reduceMotion
+    if (reduceMotion) {
       progressRef.current = 0.5
     }
 
@@ -107,8 +108,8 @@ export function PipelineVisualizer() {
           const isHq = x >= HANDOFF
           el.style.backgroundColor = isDelivered
             ? isHq
-              ? '#18C964'
-              : 'rgba(167, 243, 208, 0.65)'
+              ? '#E5E9E6'
+              : 'rgba(240, 242, 241, 0.65)'
             : 'rgba(255,255,255,0.06)'
           el.style.opacity = isDelivered ? (isHq ? '1' : '0.85') : '0.35'
         }
@@ -211,26 +212,13 @@ export function PipelineVisualizer() {
     }
     document.addEventListener('visibilitychange', onVisibilityChange)
 
-    const onMotionChange = (e: MediaQueryListEvent) => {
-      reducedMotionRef.current = e.matches
-      if (e.matches) {
-        stopLoop()
-        progressRef.current = 0.5
-        paintFrame(0.5)
-      } else {
-        startLoop()
-      }
-    }
-    motionQuery.addEventListener('change', onMotionChange)
-
     return () => {
       stopLoop()
       io.disconnect()
       ro.disconnect()
       document.removeEventListener('visibilitychange', onVisibilityChange)
-      motionQuery.removeEventListener('change', onMotionChange)
     }
-  }, [playing])
+  }, [playing, reduceMotion])
 
   const { upgraded, stalling } = phase
 
@@ -246,7 +234,7 @@ export function PipelineVisualizer() {
             aria-label={playing ? 'Pause visualizer' : 'Play visualizer'}
           >
             {playing ? (
-              <Pause className="size-3 text-[#18C964]" aria-hidden />
+              <Pause className="size-3 text-[#E5E9E6]" aria-hidden />
             ) : (
               <Play className="size-3 text-white/80" aria-hidden />
             )}
@@ -267,7 +255,7 @@ export function PipelineVisualizer() {
             className={cn(
               'size-1.5 rounded-full transition-colors duration-300',
               upgraded
-                ? 'bg-[#18C964] shadow-[0_0_10px_2px_rgba(24,201,100,0.8)]'
+                ? 'bg-[#E5E9E6] shadow-[0_0_10px_2px_rgba(229,233,230,0.8)]'
                 : 'bg-white/40',
             )}
           />
@@ -275,13 +263,13 @@ export function PipelineVisualizer() {
             ref={bitrateRef}
             className={cn(
               'font-mono text-[11px] font-semibold tabular-nums transition-colors duration-200',
-              upgraded ? 'text-[#18C964]' : 'text-white/80',
+              upgraded ? 'text-[#E5E9E6]' : 'text-white/80',
             )}
           >
             160 kbps
           </span>
           <span className="font-mono text-[9.5px] uppercase tracking-wider text-white/40">
-            {upgraded ? 'JioSaavn HQ' : 'Fast Start'}
+            {upgraded ? 'HQ' : 'Fast Start'}
           </span>
         </div>
       </div>
@@ -325,7 +313,7 @@ export function PipelineVisualizer() {
         status={
           stalling ? (
             <span className="inline-flex items-center gap-1.5 font-medium text-amber-400">
-              <AlertTriangle className="size-3 shrink-0 animate-bounce" aria-hidden />
+
               Stalled — audible gap & playback freeze
             </span>
           ) : (
@@ -338,7 +326,7 @@ export function PipelineVisualizer() {
       <Lane
         laneRef={goodLaneRef}
         title="Harmonia adaptive pipeline"
-        subtitle="Checks local/offline storage, then resolves direct JioSaavn or YouTube Music with fast start."
+        subtitle="Checks local/offline storage, then resolves the best available direct source with fast start."
         tone="good"
         badge={
           <motion.span
@@ -349,11 +337,11 @@ export function PipelineVisualizer() {
             className={cn(
               'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider transition-colors duration-300',
               upgraded
-                ? 'border-[#18C964]/50 bg-[#18C964]/15 text-[#18C964] shadow-[0_0_12px_rgba(24,201,100,0.2)]'
+                ? 'border-[#E5E9E6]/50 bg-[#E5E9E6]/15 text-[#E5E9E6] shadow-[0_0_12px_rgba(229,233,230,0.2)]'
                 : 'border-line bg-white/[0.04] text-white/55',
             )}
           >
-            {upgraded ? '320 kbps · JioSaavn HQ' : '160 kbps · Fast Start'}
+            {upgraded ? '320 kbps · HQ' : '160 kbps · Fast Start'}
           </motion.span>
         }
         packetHeight={(i, x) => {
@@ -366,24 +354,18 @@ export function PipelineVisualizer() {
             style={{ left: pct(HANDOFF) }}
           >
             {/* Glowing vertical upgrade handoff laser line */}
-            <span className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-[#18C964] shadow-[0_0_12px_2px_rgba(24,201,100,0.85)]" />
+            <span className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-[#E5E9E6] shadow-[0_0_12px_2px_rgba(229,233,230,0.85)]" />
 
             {/* Prominent glowing Upgrade Pill Badge */}
             <div
               className={cn(
                 'ml-2 flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider transition-[transform,background-color,color,box-shadow] duration-300',
                 upgraded
-                  ? 'border border-[#18C964] bg-[#18C964] text-black shadow-[0_0_18px_rgba(24,201,100,0.95)] scale-105'
-                  : 'border border-[#18C964]/70 bg-[#0A110E]/95 text-[#18C964] shadow-[0_0_10px_rgba(24,201,100,0.4)]',
+                  ? 'border border-[#E5E9E6] bg-[#E5E9E6] text-black shadow-[0_0_18px_rgba(229,233,230,0.95)] scale-105'
+                  : 'border border-[#E5E9E6]/70 bg-[#191B1A]/95 text-[#E5E9E6] shadow-[0_0_10px_rgba(229,233,230,0.4)]',
               )}
             >
-              <Zap
-                className={cn(
-                  'size-2.5 shrink-0 transition-transform duration-300',
-                  upgraded ? 'fill-black text-black scale-110' : 'fill-[#18C964] text-[#18C964] animate-pulse',
-                )}
-                aria-hidden
-              />
+
               <span>Upgrade</span>
               <span className="hidden text-[8px] font-semibold opacity-80 sm:inline">&bull; 320k</span>
             </div>
@@ -391,13 +373,13 @@ export function PipelineVisualizer() {
         }
         status={
           upgraded ? (
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#18C964]">
-              <Check className="size-3 shrink-0 text-[#18C964]" aria-hidden />
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#E5E9E6]">
+
               Promoted to 320 kbps — high fidelity
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-[#A7F3D0]">
-              <Zap className="size-3 shrink-0 text-[#18C964] animate-pulse" aria-hidden />
+            <span className="inline-flex items-center gap-1.5 text-[#F0F2F1]">
+
               Instant playback in ~180 ms &bull; Upgrades to 320 kbps
             </span>
           )
@@ -434,7 +416,7 @@ function Lane({
       className={cn(
         'rounded-xl border p-3 transition-colors duration-500 sm:p-3.5',
         tone === 'good'
-          ? 'border-[#18C964]/20 bg-[#0A110E]/90 shadow-[0_0_20px_-8px_rgba(24,201,100,0.12)]'
+          ? 'border-[#E5E9E6]/20 bg-[#191B1A]/90 shadow-[0_0_20px_-8px_rgba(229,233,230,0.12)]'
           : 'border-line bg-white/[0.015]',
       )}
     >
@@ -461,7 +443,7 @@ function Lane({
           }}
           className={cn(
             'absolute inset-0 origin-left will-change-transform',
-            tone === 'good' ? 'bg-[#18C964]/10' : 'bg-white/[0.03]',
+            tone === 'good' ? 'bg-[#E5E9E6]/10' : 'bg-white/[0.03]',
           )}
           style={{ transform: 'scaleX(0)' }}
         />
@@ -469,7 +451,7 @@ function Lane({
         {/* High-quality upgraded zone highlight for Harmonia */}
         {tone === 'good' && (
           <div
-            className="pointer-events-none absolute inset-y-0 right-0 bg-gradient-to-r from-[#18C964]/[0.08] to-transparent"
+            className="pointer-events-none absolute inset-y-0 right-0 bg-gradient-to-r from-[#E5E9E6]/[0.08] to-transparent"
             style={{ left: pct(HANDOFF) }}
           />
         )}
@@ -509,7 +491,7 @@ function Lane({
           className={cn(
             'pointer-events-none absolute inset-y-0 left-0 z-30 w-px will-change-transform',
             tone === 'good'
-              ? 'bg-[#18C964] shadow-[0_0_12px_2px_rgba(24,201,100,0.8)]'
+              ? 'bg-[#E5E9E6] shadow-[0_0_12px_2px_rgba(229,233,230,0.8)]'
               : 'bg-white/80 shadow-[0_0_10px_2px_rgba(255,255,255,0.4)]',
           )}
           style={{ transform: 'translate3d(0, 0, 0)' }}
@@ -518,7 +500,7 @@ function Lane({
             className={cn(
               'absolute top-0.5 left-1/2 size-2 -translate-x-1/2 rounded-full transition-colors',
               tone === 'good'
-                ? 'bg-[#18C964] shadow-[0_0_8px_#18C964]'
+                ? 'bg-[#E5E9E6] shadow-[0_0_8px_#E5E9E6]'
                 : 'bg-white shadow-[0_0_6px_#fff]',
             )}
           />

@@ -17,10 +17,7 @@ export default function OpengraphImage() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
-          background: '#070707',
-          backgroundImage:
-            'linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.07) 1px, transparent 1px)',
-          backgroundSize: '64px 64px',
+          background: 'linear-gradient(135deg, #1c201d 0%, #101211 55%, #050505 100%)',
           padding: '0 88px',
           color: '#fff',
         }}
@@ -48,8 +45,8 @@ export default function OpengraphImage() {
             lineHeight: 1.04,
           }}
         >
-          <span>Free Music.</span>
-          <span style={{ color: 'rgba(255,255,255,0.45)' }}>Zero Subscriptions.</span>
+          <span>Your music,</span>
+          <span style={{ color: 'rgba(230,233,231,0.85)' }}>your way.</span>
         </div>
 
         <div
@@ -60,7 +57,7 @@ export default function OpengraphImage() {
             color: 'rgba(255,255,255,0.62)',
           }}
         >
-          Direct JioSaavn & YouTube Music streaming, synced lyrics & offline downloads.
+          Direct high-quality streaming, synced lyrics & offline downloads.
         </div>
 
         <div
