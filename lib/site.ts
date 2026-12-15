@@ -33,3 +33,9 @@ export const SITE_NAME = 'Harmonia Mobile'
 
 /** Minimum Android release the APK installs on, quoted in the app schema. */
 export const MIN_ANDROID = '8.0'
+
+/** Contact email for sponsorship inquiries (overridable via NEXT_PUBLIC_SPONSOR_EMAIL). */
+export const SPONSOR_EMAIL =
+  process.env.NEXT_PUBLIC_SPONSOR_EMAIL?.trim() || 'shreeharsh.dev@gmail.com'
+
+export const SPONSOR_CONTACT_HREF = `mailto:${SPONSOR_EMAIL}?subject=${encodeURIComponent('Sponsoring Harmonia Mobile')}`

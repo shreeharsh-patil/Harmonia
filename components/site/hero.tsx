@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { ArrowDownToLine, ArrowDownRight } from 'lucide-react'
 import { useTelemetry } from '@/components/telemetry-provider'
 import { useMotionPreference } from '@/components/motion-preference'
+import { SponsorCard } from '@/components/site/sponsors'
 import { resolveDownload } from '@/lib/github'
 
 export function Hero() {
@@ -25,10 +26,13 @@ export function Hero() {
       }
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = Boolean(entry?.isIntersecting)
-      syncPlayback()
-    })
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = Boolean(entry?.isIntersecting)
+        syncPlayback()
+      },
+      { threshold: 0.1 },
+    )
     observer.observe(video)
     document.addEventListener('visibilitychange', syncPlayback)
     syncPlayback()
@@ -62,8 +66,8 @@ export function Hero() {
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(4,14,28,0.43)_0%,rgba(4,15,25,0.20)_48%,rgba(3,12,9,0.56)_100%)]" />
       <div aria-hidden="true" className="hero-transition" />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-6 pb-16 pt-28 sm:px-10 sm:pt-32 lg:px-16 lg:pt-40">
-        <div className="hero-copy flex flex-col items-start text-left">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between gap-8 px-6 pb-8 pt-24 sm:px-10 sm:pb-10 sm:pt-24 lg:flex-row lg:items-start lg:justify-between lg:px-16 lg:pb-12">
+        <div className="hero-copy flex flex-col items-start text-left lg:pt-16">
         <p className="hero-enter font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-white/80 sm:text-xs">
           Free music. Made for Android.
         </p>
@@ -85,7 +89,7 @@ export function Hero() {
           </a>
           <a
             href="#experience"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-4 text-xs font-medium text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:min-h-12 sm:px-5 sm:text-sm"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/40 bg-black/30 px-4 text-xs font-medium text-white transition hover:-translate-y-0.5 hover:bg-black/45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:min-h-12 sm:px-5 sm:text-sm"
           >
             <span className="sm:hidden">Explore</span>
             <span className="hidden sm:inline">Explore Harmonia</span>
@@ -95,6 +99,10 @@ export function Hero() {
         <p className="hero-enter mt-4 text-xs text-white/75 [animation-delay:400ms]">
           Android 8.0+ · No ads · No subscriptions
         </p>
+        </div>
+
+        <div className="hero-enter w-full [animation-delay:450ms] lg:-mr-6 lg:w-[460px] lg:shrink-0 lg:self-start xl:w-[500px]">
+          <SponsorCard />
         </div>
       </div>
     </section>
