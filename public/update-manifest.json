@@ -1,20 +1,20 @@
 {
   "platform": "android",
-  "version": "2.1.12",
-  "versionCode": 73,
+  "version": "2.1.13",
+  "versionCode": 74,
   "minimumSupportedVersionCode": 40,
   "channel": "production",
   "mandatory": false,
   "releaseNotes": [
-    "High-performance music playback and adaptive audio pipeline",
-    "Automatic in-app update engine with SHA-256 integrity verification",
-    "Full offline library downloads, synchronized lyrics suite, and equalizer"
+    "Faster playback starts for prepared songs on Android",
+    "Offline queue playback reuses verified audio files",
+    "Resume playback safely when a stream expires or the selected track changes"
   ],
-  "apkUrl": "https://github.com/shreeharsh-patil/Harmonia/releases/download/v2.1.12/Harmonia-mobile.apk",
-  "sha256": "bb34db244d65ca752910ce61dfab31db6661066e7e48201779d216c36b6a8526",
-  "fileSize": 132199662,
-  "releasedAt": "2026-12-06T14:40:11Z",
-  "latestVersion": "2.1.12",
+  "apkUrl": "https://github.com/shreeharsh-patil/Harmonia/releases/download/v2.1.13/Harmonia-mobile.apk",
+  "sha256": "d482184737d529d81ed46a9d5d3d1f36d2f299a08c60baf71a2f7e1a3526710d",
+  "fileSize": 132584082,
+  "releasedAt": "2026-12-16T09:57:19Z",
+  "latestVersion": "2.1.13",
   "minimumSupportedVersion": "2.0.0",
-  "downloadUrl": "https://github.com/shreeharsh-patil/Harmonia/releases/download/v2.1.12/Harmonia-mobile.apk"
+  "downloadUrl": "https://github.com/shreeharsh-patil/Harmonia/releases/download/v2.1.13/Harmonia-mobile.apk"
 }
