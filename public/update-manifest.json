@@ -2,9 +2,9 @@
   "platform": "android",
   "version": "2.1.13",
   "versionCode": 74,
-  "minimumSupportedVersionCode": 40,
+  "minimumSupportedVersionCode": 74,
   "channel": "production",
-  "mandatory": false,
+  "mandatory": true,
   "releaseNotes": [
     "Faster playback starts for prepared songs on Android",
     "Offline queue playback reuses verified audio files",
@@ -15,6 +15,6 @@
   "fileSize": 132584082,
   "releasedAt": "2026-12-16T09:57:19Z",
   "latestVersion": "2.1.13",
-  "minimumSupportedVersion": "2.0.0",
+  "minimumSupportedVersion": "2.1.13",
   "downloadUrl": "https://github.com/shreeharsh-patil/Harmonia/releases/download/v2.1.13/Harmonia-mobile.apk"
 }
