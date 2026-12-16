@@ -6,14 +6,15 @@ import { GlassCard } from '@/components/ui/glass-card'
 import { MagneticButton } from '@/components/ui/magnetic-button'
 import { SectionHeading, Reveal } from '@/components/ui/reveal'
 import { useTelemetry } from '@/components/telemetry-provider'
-import { resolveDownload } from '@/lib/github'
+import { ApkCheck } from '@/components/site/apk-check'
+import { formatBytes, resolveDownload } from '@/lib/github'
 import { cn } from '@/lib/utils'
 
 const STEPS = [
   {
-    title: 'Grab the signed APK',
-    body: 'Download Harmonia-mobile.apk from GitHub Releases. Every release is built with the persistent Harmonia EAS Android keystore for consistent sideloaded updates.',
-    detail: 'Requires Android 8.0 (API 26) or newer.',
+    title: 'Choose your APK',
+    body: 'Choose Universal if you are unsure of your phone’s processor. Wait until your browser marks the download complete before opening it.',
+    detail: 'Check the file below if the download stalls.',
   },
   {
     title: 'Allow the installer',
@@ -31,7 +32,8 @@ export function Install() {
   const { data } = useTelemetry()
   const [active, setActive] = useState(0)
   const download = resolveDownload(data?.latest ?? null)
-  const tag = data?.latest?.tag
+  const latest = data?.latest
+  const arm = latest?.arm64Apk
 
   return (
     <section id="install" className="light-section relative scroll-mt-28 bg-paper px-6 py-16 sm:py-24">
@@ -39,12 +41,8 @@ export function Install() {
         <SectionHeading
           onLight
           eyebrow="Sideloading"
-          title={
-            <>
-              Three steps, <span className="text-[#626862]">about ninety seconds</span>
-            </>
-          }
-          description="No store listing, no waiting on review. Sideload it and go."
+          title="Install Harmonia on Android"
+          description="Download the signed APK and open it from your browser’s Downloads list."
         />
 
         <div className="mt-14 grid grid-cols-1 gap-3.5 md:grid-cols-3">
@@ -106,30 +104,22 @@ export function Install() {
 
         <Reveal delay={0.15}>
           <div className="mt-10 flex flex-col items-center gap-3">
-            <MagneticButton
-              variant="dark"
-              href={download.url}
-              download={download.fileName ?? 'Harmonia-mobile.apk'}
-              className="!px-7 !py-3.5"
-              aria-label={
-                download.isDirect
-                  ? `Download Harmonia Mobile APK ${tag ?? 'latest'}, ${download.size}`
-                  : 'View Harmonia Mobile releases'
-              }
-            >
-              {download.isDirect ? `Download ${tag ?? 'latest'} APK` : 'Open Releases'}
-              {download.isDirect ? (
-                <span className="ml-1 rounded-full bg-white/15 px-2 py-0.5 font-mono text-[10.5px] font-medium text-white/75">
-                  {download.size}
-                </span>
-              ) : null}
-            </MagneticButton>
-
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-black/50">
-              {download.fileName ?? 'Signed release build'}
+            <div className="flex flex-wrap justify-center gap-3">
+              <MagneticButton variant="dark" href={download.url} download={download.fileName ?? true}>
+                Universal APK · {download.size}
+              </MagneticButton>
+              {arm && (
+                <MagneticButton variant="primary" href={arm.downloadUrl} download={arm.name}>
+                  ARM64 APK · {formatBytes(arm.size)}
+                </MagneticButton>
+              )}
+            </div>
+            <p className="text-center text-sm text-black/70">
+              {latest?.tag} {arm && '· ARM64 is for 64-bit ARM phones only.'}
             </p>
           </div>
         </Reveal>
+        {latest && <ApkCheck release={latest} />}
       </div>
     </section>
   )

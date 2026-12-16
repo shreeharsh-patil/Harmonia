@@ -5,12 +5,13 @@ import { ArrowDownToLine, ArrowDownRight } from 'lucide-react'
 import { useTelemetry } from '@/components/telemetry-provider'
 import { useMotionPreference } from '@/components/motion-preference'
 import { SponsorCard } from '@/components/site/sponsors'
-import { resolveDownload } from '@/lib/github'
+import { formatBytes, resolveDownload } from '@/lib/github'
 
 export function Hero() {
   const { data } = useTelemetry()
   const videoRef = useRef<HTMLVideoElement>(null)
   const { reduceMotion } = useMotionPreference()
+  const arm = data?.latest?.arm64Apk
   const download = resolveDownload(data?.latest ?? null)
 
   useEffect(() => {
@@ -77,26 +78,36 @@ export function Hero() {
         <p className="hero-enter mt-4 max-w-[25rem] text-pretty text-sm leading-relaxed text-white/90 [animation-delay:200ms] sm:mt-5 sm:text-base lg:text-lg">
           Stream, sing along, and take your favorites offline. A little more freedom for everything you love to hear.
         </p>
-        <div className="hero-enter mt-6 flex flex-wrap items-center gap-2 [animation-delay:300ms] sm:mt-8 sm:gap-3">
+        <div id="downloads" className="hero-enter mt-6 flex scroll-mt-24 flex-wrap items-center gap-2 [animation-delay:300ms] sm:mt-8 sm:gap-3">
           <a
             href={download.url}
             download={download.isDirect ? download.fileName ?? 'Harmonia-mobile.apk' : undefined}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-xs font-semibold text-[#101b18] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:min-h-12 sm:px-5 sm:text-sm"
           >
             <ArrowDownToLine className="size-4" aria-hidden="true" />
-            <span className="sm:hidden">{download.isDirect ? 'Download APK' : 'View releases'}</span>
-            <span className="hidden sm:inline">{download.isDirect ? 'Download for Android' : 'View Android releases'}</span>
+            Universal APK · {download.size}
           </a>
-          <a
-            href="#experience"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/40 bg-black/30 px-4 text-xs font-medium text-white transition hover:-translate-y-0.5 hover:bg-black/45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:min-h-12 sm:px-5 sm:text-sm"
-          >
-            <span className="sm:hidden">Explore</span>
-            <span className="hidden sm:inline">Explore Harmonia</span>
-            <ArrowDownRight className="size-4" aria-hidden="true" />
-          </a>
+          {arm && (
+            <a
+              href={arm.downloadUrl}
+              download={arm.name}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/40 bg-black/30 px-4 text-xs font-medium text-white transition hover:bg-black/45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:min-h-12 sm:px-5 sm:text-sm"
+            >
+              <ArrowDownToLine className="size-4" aria-hidden="true" />
+              ARM64 APK · {formatBytes(arm.size)}
+            </a>
+          )}
         </div>
-        <p className="hero-enter mt-4 text-xs text-white/75 [animation-delay:400ms]">
+        <div className="hero-enter mt-3 max-w-sm text-xs leading-relaxed text-white/90 [animation-delay:400ms]">
+          {arm && <p>ARM64 is smaller and works on 64-bit ARM phones only. If unsure, choose Universal.</p>}
+          <div className="mt-2 flex flex-wrap items-center gap-x-5">
+            <a href="#check-apk" className="py-2 underline underline-offset-4">Check your download</a>
+            <a href="#experience" className="inline-flex items-center gap-1 py-2">
+              Explore Harmonia <ArrowDownRight className="size-4" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+        <p className="hero-enter mt-2 text-xs text-white/75 [animation-delay:400ms]">
           Android 8.0+ · No ads · No subscriptions
         </p>
         </div>

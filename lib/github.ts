@@ -11,6 +11,8 @@
  * blanks out or fails to provide download links.
  */
 
+import manifest from '../public/update-manifest.json'
+
 export const REPO_OWNER = 'shreeharsh-patil'
 export const REPO_NAME = 'Harmonia'
 export const REPO_SLUG = `${REPO_OWNER}/${REPO_NAME}`
@@ -39,6 +41,7 @@ export type ReleaseAsset = {
   size: number
   downloadUrl: string
   downloadCount: number
+  sha256?: string
 }
 
 export type Release = {
@@ -51,6 +54,7 @@ export type Release = {
   htmlUrl: string
   /** The `.apk` asset, when the release ships one. */
   apk: ReleaseAsset | null
+  arm64Apk?: ReleaseAsset | null
   /** Bullet lines parsed out of the release body for the timeline. */
   highlights: string[]
 }
@@ -109,7 +113,35 @@ const RELEASE_DATE_OVERRIDES: Record<string, string> = {
   'v2.0.0': '2026-10-17T12:00:00Z',
 }
 
+const UNIVERSAL = 'Harmonia-mobile.apk'
+const ARM64 = 'Harmonia-mobile_arm64-v8a.apk'
+const manifestTag = 'v' + manifest.version
+
 const FALLBACK_RELEASES: Release[] = [
+  {
+    tag: manifestTag,
+    name: 'Harmonia Mobile ' + manifest.version,
+    publishedAt: manifest.releasedAt,
+    prerelease: false,
+    body: manifest.releaseNotes.join('\n'),
+    highlights: manifest.releaseNotes,
+    htmlUrl: PUBLIC_RELEASE_PAGE(manifestTag),
+    apk: {
+      name: UNIVERSAL,
+      downloadUrl: manifest.apkUrl,
+      size: manifest.fileSize,
+      sha256: manifest.sha256,
+      downloadCount: 0,
+    },
+    // The app updater always uses the universal APK. The smaller file is optional.
+    arm64Apk: manifestTag === 'v2.1.13' ? {
+      name: ARM64,
+      downloadUrl: PUBLIC_RELEASE_URL(manifestTag, ARM64),
+      size: 66219351,
+      sha256: '710c02fcd3817ee95e8602d784ccda0e4167f80c8b110822c1a95283b89279a8',
+      downloadCount: 0,
+    } : null,
+  },
   {
     tag: 'v2.1.4',
     name: 'Harmonia Mobile 2.1.4',
@@ -280,6 +312,8 @@ type RawAsset = {
   size?: number
   browser_download_url?: string
   download_count?: number
+  digest?: string
+  state?: string
 }
 
 type RawRelease = {
@@ -349,7 +383,18 @@ function toPublicDownloadUrl(url: string, tag: string): string {
 
 function normalizeRelease(raw: RawRelease): Release {
   const assets = raw.assets ?? []
-  const apkRaw = assets.find((a) => a.name?.toLowerCase().endsWith('.apk'))
+  // Asset ordering varies. Never put a CPU-specific file behind a universal link.
+  function asset(name: string): ReleaseAsset | null {
+    const rawAsset = assets.find(a => a.name === name && (!a.state || a.state === 'uploaded'))
+    if (!rawAsset?.browser_download_url || !rawAsset.size) return null
+    return {
+      name,
+      size: rawAsset.size,
+      downloadUrl: PUBLIC_RELEASE_URL(tag, name),
+      downloadCount: rawAsset.download_count ?? 0,
+      sha256: rawAsset.digest?.match(/^sha256:([a-f0-9]{64})$/i)?.[1].toLowerCase(),
+    }
+  }
   const body = raw.body ?? ''
   const tag = raw.tag_name ?? 'unknown'
 
@@ -363,14 +408,8 @@ function normalizeRelease(raw: RawRelease): Release {
       'github.com/shreeharsh-patil/Harmonia-mobile/releases',
       'github.com/shreeharsh-patil/Harmonia/releases',
     ),
-    apk: apkRaw?.browser_download_url
-      ? {
-          name: apkRaw.name ?? 'Harmonia-mobile.apk',
-          size: apkRaw.size ?? 0,
-          downloadUrl: toPublicDownloadUrl(apkRaw.browser_download_url, tag),
-          downloadCount: apkRaw.download_count ?? 0,
-        }
-      : null,
+    apk: asset(UNIVERSAL),
+    arm64Apk: asset(ARM64),
     highlights: parseHighlights(body),
   }
 }
@@ -436,11 +475,14 @@ export async function getTelemetry(): Promise<Telemetry> {
     for (const r of releasesRaw) {
       if (!r.draft && r.tag_name) {
         const normalized = normalizeRelease(r)
-        // A live release without an uploaded APK must not erase a verified
-        // fallback download link.
-        if (!normalized.apk) {
-          const fallback = releaseMap.get(normalized.tag)
-          if (fallback?.apk) normalized.apk = fallback.apk
+        const fallback = releaseMap.get(normalized.tag)
+        for (const key of ['apk', 'arm64Apk'] as const) {
+          const known = fallback?.[key]
+          const live = normalized[key]
+          if (!live && known) normalized[key] = known
+          if (known?.sha256 && live && live.size === known.size && !live.sha256) {
+            live.sha256 = known.sha256
+          }
         }
         releaseMap.set(normalized.tag, normalized)
       }
@@ -449,13 +491,13 @@ export async function getTelemetry(): Promise<Telemetry> {
 
   const fetchedReleases = Array.from(releaseMap.values()).sort(compareReleases)
 
-  const totalDownloads = fetchedReleases.reduce((sum, r) => sum + (r.apk?.downloadCount ?? 0), 0)
+  const totalDownloads = fetchedReleases.reduce((sum, r) => sum + (r.apk?.downloadCount ?? 0) + (r.arm64Apk?.downloadCount ?? 0), 0)
 
   return {
     repo,
     releases: fetchedReleases,
     releaseCount: fetchedReleases.length,
-    latest: fetchedReleases[0] ?? null,
+    latest: fetchedReleases.find(r => !r.prerelease && r.apk) ?? null,
     totalDownloads,
     degraded: !repoRaw || !Array.isArray(releasesRaw),
     fetchedAt: new Date().toISOString(),
@@ -465,10 +507,9 @@ export async function getTelemetry(): Promise<Telemetry> {
 /* ---------------------------------- format --------------------------------- */
 
 export function formatBytes(bytes: number): string {
-  if (!bytes || bytes < 0) return 'â€”'
-  const mb = bytes / 1024 / 1024
-  if (mb >= 1024) return `${(mb / 1024).toFixed(2)} GB`
-  if (mb >= 100) return `${Math.round(mb)} MB`
+  if (!bytes || bytes < 0) return '—'
+  const mb = bytes / 1_000_000
+  if (mb >= 1000) return `${(mb / 1000).toFixed(2)} GB`
   return `${mb.toFixed(1)} MB`
 }
 
@@ -520,7 +561,7 @@ export function resolveDownload(release: Release | null): {
   return {
     url: LATEST_APK_URL,
     isDirect: true,
-    size: '122 MB',
+    size: formatBytes(manifest.fileSize),
     fileName: 'Harmonia-mobile.apk',
   }
 }

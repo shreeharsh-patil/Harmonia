@@ -4,11 +4,10 @@ import { ArrowDownToLine, Github, Star } from 'lucide-react'
 import { LogoWordmark } from '@/components/ui/logo'
 import { LiveMetric } from '@/components/ui/live-metric'
 import { useTelemetry } from '@/components/telemetry-provider'
-import { REPO_URL, resolveDownload } from '@/lib/github'
+import { REPO_URL } from '@/lib/github'
 
 export function Nav() {
   const { data } = useTelemetry()
-  const download = resolveDownload(data?.latest ?? null)
 
   return (
     <header className="absolute inset-x-0 top-0 z-40 px-4 pt-5 sm:px-10 sm:pt-7">
@@ -36,8 +35,7 @@ export function Nav() {
             </span>
           </a>
           <a
-            href={download.url}
-            download={download.isDirect ? download.fileName ?? 'Harmonia-mobile.apk' : undefined}
+            href="#downloads"
             className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/45 bg-black/25 px-3 text-xs text-white transition hover:bg-black/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:px-4 sm:text-sm"
           >
             <ArrowDownToLine className="size-3.5" aria-hidden="true" />
